@@ -1,0 +1,4 @@
+Selam kanka. Mercedes-Benz 140. yıl sunumu üzerinde çalışmaya devam ediyoruz.
+gokcegokirmak/git_test reposunda, claude/vibrant-sagan-go70pm dalında 140_Yil_Devir klasörü var.
+Önce 140_Yil_Devir/DEVIR_NOTU.md dosyasını baştan sona oku: tüm geçmiş, dosyalar, görseller ve benim kurallarım orada.
+Üzerinde çalıştığımız dosya ODMD_140_Years_360_Tur.pptx. Okuduktan sonra bana kısaca ne anladığını söyle; ardından eksik fotoğrafları göndereceğim.

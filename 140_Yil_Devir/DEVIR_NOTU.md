@@ -1,0 +1,134 @@
+# 140. Yıl Sunumu: Devir Notu
+
+Bu not yeni bir sohbette işe kaldığımız yerden devam etmek için yazıldı. Yeni sohbetteki Claude: önce bu dosyanın tamamını oku, sonra işe başla. Kullanıcıya bu bilgileri tekrar sorma.
+
+## 1. Kim, ne için
+
+- Kullanıcı Mercedes-Benz Türkiye'de "140 Yıllık İnovasyon" iletişimi üzerinde çalışıyor. Türkçe yazıyor, samimi bir dil kullanıyor ("kanka").
+- İş, 140. yıl iletişim çalışmalarını anlatan **6 slaytlık animasyonlu bir PowerPoint**. Animasyonlar kendiliğinden oynuyor.
+- Kullanıcı sonucu her zaman **indirilebilir bir .pptx** olarak istiyor. Önizleme veya web sayfası yetmez.
+
+## 2. Dosyalar: neyin nerede olduğu
+
+Hepsi bu repoda, `claude/vibrant-sagan-go70pm` dalında.
+
+| Dosya | Ne |
+|---|---|
+| `140_Yil_Inovasyon.pptx` (repo kökü) | Benim yaptığım 6 slaytlık ana deste (son hâli: 11 Aralık). |
+| `140_Yil_Devir/kaynaklar/yuklenen_dosyalar/ODMD_140_Years_of_Innovation_Final_Opt3.pptx` | **Kullanıcının kendi final versiyonundan** gönderdiği tek slayt (360° İletişim Stratejisi). Son işin çıkış noktası bu. |
+| `ODMD_140_Years_360_Tur.pptx` (repo kökü) | **Şu an üzerinde çalıştığımız dosya.** Opt3 slaytının otomatik "360° tur" animasyonlu hâli. |
+| `140_Yil_Devir/kaynaklar/yuklenen_dosyalar/` | Kullanıcının yüklediği orijinaller:<br>• `odmd_2_ilk3slayt.pptx` ve `odmddd3_devam.pptx`: kullanıcının ilk, kendi hazırladığı sunumu, iki parça<br>• `ODMD_140_Years_-_Redesign.pptx`: alt kısmındaki araba-timeline animasyonu 3. slayta taşınan referans<br>• `Media1_bogaz.mp4`: Boğaz'da S-Serisi videosu, 360° çemberinin içindeki video<br>• `Media2.mp4`<br>• `melis_ile_1401.mp4` |
+| `140_Yil_Devir/kaynaklar/sohbet_gorselleri/` | Sohbete yapıştırılan görseller:<br>• 1–5: kullanıcının ilk sunumunun ekran görüntüleri<br>• 6: C-Serisi 140<br>• 7: klasik araç kolajı<br>• 8: "Neler mi başardık" ekranı<br>• 9: Halit Bolkan, MB Müzesi önünde<br>• `ic_iletisim_eposta.png`: İç İletişim e-postası<br>• `s_serisi_dunya_promiyeri.webp`: S-Serisi Dünya Prömiyeri |
+| `140_Yil_Devir/assets/deck/` | Destede kullanılan tüm kesilmiş görseller, videolar ve kareler:<br>• videolar: `classic.mp4`, `bosphorus.mp4`, `glc_film.mp4`, `kampanya_film.mp4`, `places_full.mp4`, `de_vertical.mp4`, `tile_*.mp4`<br>• araba siluetleri: `car1886…car2026`<br>• fotoğraflar: `c_acikhava`, `c_redcarpet`, `c_stage`, `c_group`, `c_places`, `f_muze_halit`, `f_melis`, `f_kamp1/2`, `de_f_train`, `tile_c200`, `p2_image*` |
+| `140_Yil_Devir/assets/360_kartlar/` | 360° turundaki 3:2 fotoğraf kartları: Açıkhava, 140 Places, Doğu Ekspresi, Dijital Kampanya, C 200, İç İletişim, S-Serisi, MB Müzesi. |
+| `140_Yil_Devir/scripts/` | Üretim scriptleri (python-pptx 1.0.2):<br>• `build.py` + `anim.py`: ana deste ve animasyon XML yardımcısı<br>• `common.py`: yardımcı fonksiyonlar<br>• `build360_tur.py`: 360° tur<br>İçlerindeki dosya yolları eski oturumun geçici klasörünü gösteriyor; kullanmadan önce yolları bu repo klasörlerine çevir. |
+
+## 3. Ana deste (6 slayt), son durum
+
+1. **Kapak**: "Mercedes-Benz'in 140 Yıllık İnovasyon Yolculuğu"; 1886'dan 2026'ya araç siluetleri.
+2. **Manifesto**: "140 yıldır otomobilin tarihini yazıyoruz. Şimdi sıra 360° iletişimde." ve Carl Benz alıntısı.
+3. **140 Years of Innovation**: giriş metni. Alt kısımda Redesign dosyasından taşınan araba-timeline animasyonu var (araç 1886'dan 2026'ya gidiyor). Kullanıcının isteği: araç değişimi ve gidiş hızı referanstakiyle birebir aynı olacak.
+4. **360° İletişim**: dört grup:
+   - 01 Ürün İletişimi & Lansmanlar
+   - 02 Marka Deneyimi & İş Birlikleri ("140 Year Festival" ve "Kırmızı Çocuklar Derneği Bağışı" dahil)
+   - 03 Medya & Dijital İletişim
+   - 04 Müşteri Deneyimi & İç İletişim
+   - Arkada akan fotoğraf duvarı var; Halit Bolkan'ın müze fotoğrafı da eklendi.
+5. **Neler mi başardık? (KPI)**: sayaçlar ve video kareleri. "Filmi izlemek için tıklayın" özelliği kullanıcının isteğiyle kaldırıldı.
+6. **Teşekkürler**: "140 yıl. Ve yolculuk devam ediyor."
+
+Kullanıcı sonra kendi tarafında bu desteden kendi final versiyonunu (Opt3) oluşturdu. Yeni işler onun üzerine ekleniyor.
+
+## 4. Şu anki iş: 360° Tur slaytı (`ODMD_140_Years_360_Tur.pptx`)
+
+Kullanıcının Opt3 slaytı:
+- koyu lacivert/gri gradyan arka plan
+- Georgia başlık
+- dönen iki halka
+- ortada daire içinde Boğaz videosu
+- 0'dan 360°'ye sayan sayaç
+- çemberin etrafında 16 kalem
+
+Benim yaptıklarım (hepsi kullanıcının onayıyla):
+- Alttaki fotoğraf şeridi kaldırıldı.
+- Orta grup (halkalar, video, noktalar) yaklaşık %80'e küçültüldü ve ortalandı. Kalem yazılarının boyutu aynı kaldı.
+- **Otomatik tur:** video başladıktan **3 sn sonra** başlıyor. Saat yönünde, **kalem başına 0,5 sn**. Tıklama yok.
+- Her kalemde o kalemin **fotoğraf kartı**, çemberi saran ikinci bir halka üzerinde kendi yerine açılıyor (ortadan dışarı kayarak). Kartlar **ekranda kalıyor**. Yan yana kartlar kısmen üst üste binebilir, ama aynı noktaya yığılmıyor.
+- Kart özellikleri:
+  - 2,1 × 1,35 inç
+  - **ince** (0,5 pt), hafif saydam beyaz çerçeve
+  - yumuşak gölge
+  - **üzerinde yazı yok**
+- **Aktif kalem vurgusu:** kalemin yazısı kalınlaşıp açık turkuaz bir **ışıltı (glow)** alıyor; noktası da parlıyor. Bu vurgu **kartların altında** kalıyor.
+- Video ve sayaç Opt3'teki gibi duruyor.
+
+16 kalem, saat yönünde, tepeden başlayarak. ✔ = fotoğrafı var, ✘ = henüz yok, numaralı koyu kart gösteriliyor.
+
+| No | Kalem | Fotoğraf |
+|---|---|---|
+| 1 | OneWeb/CRM | ✘ |
+| 2 | Açıkhava | ✔ |
+| 3 | 140 PLACES | ✔ |
+| 4 | 140. Yıl Doğu Ekspresi Tren Yolculuğu | ✔ |
+| 5 | Dijital Kampanya & iş birlikleri | ✔ (Motorwagen stüdyo karesi) |
+| 6 | C 200 4MATIC 140th Year Edition | ✔ |
+| 7 | Sektörel medya | ✘ |
+| 8 | İç İletişim | ✔ (e-postadan, düşük çözünürlük) |
+| 9 | SEO & SEM | ✘ |
+| 10 | Şirket Etkinliği | ✘ |
+| 11 | Sanat İş Birliği | ✘ |
+| 12 | Müşteri & Acente Etkinlikleri | ✘ |
+| 13 | S-Serisi Dünya Prömiyeri | ✔ |
+| 14 | Klasik Araç Sergileme | ✘ |
+| 15 | MB Müzesi Stuttgart | ✔ |
+| 16 | Özel İndirimler | ✘ |
+
+**Sıradaki iş:** Kullanıcı eksik fotoğrafları gönderecek. Hangisinin hangi kaleme ait olduğunu söyleyecek. Bazı kalemlerin fotoğrafı hiç olmayacak; onlar numaralı kartla kalabilir. Fotoğraflar gelince numaralı kartın yerine yazısız fotoğraf kartı konacak. Tasarımın geri kalanına dokunulmayacak.
+
+**Açık konu:** Kullanıcı bir ara "videoyu oynatamadım" dedi. Video dosyada duruyor ve otomatik oynatma ayarı hiç değişmedi: 200 ms'de başlıyor, 7,5 sn, sessiz, döngüde. Kullanıcıya hangi programda açtığı soruldu, cevap henüz gelmedi. PowerPoint slayt gösterisinde oynaması gerekir; oynamıyorsa video yeniden yerleştirilmeli.
+
+## 5. Kullanıcının zevki ve kuralları (EN ÖNEMLİ BÖLÜM)
+
+Bunları kullanıcı tek tek söyledi. Bir daha söyletme.
+
+**Tasarım**
+- Profesyonel, editoryal ve sinematik bir his isteniyor. Referans tarzlar: "Townhall – AMG GT Comm Deck" ve "ODMD Yeni Elektrikli GLC & GLB Lansmanı" desteleri. Kopya değil, o kalitede olacak.
+- **Fotoğrafların üstüne hiçbir şey koyma:** beyaz kutu, etiket, yazı, şerit yok. Kullanıcı bunu "hiçbir şekilde" diye vurguladı ve bunu kendin fark etmen gerektiğini söyledi.
+- Bir şeyi öne çıkaracaksan büyük beyaz şekil kullanma; **ışıltı, parlaklık, ince vurgu** kullan.
+- Beyaz çerçeveler **ince** olsun.
+- **Siyah arka plan istemiyor.** **Kırık beyaz (krem, F4F3F0 gibi) kesinlikle yok.** Beyaz kullanılacaksa saf beyaz (FFFFFF). (Bu kural 2027 sunumunda söylendi ama genel tercih.)
+- Ani sert geçişler ve keskin bantlar sevilmiyor ("keskin bant demedim").
+- Düşük çözünürlüklü görseli büyütüp bulanık gösterme. Gerekirse görseli daha küçük kullan veya katmanla.
+- Görseller "lak diye" konmasın; aralara serpiştirilsin, kreatif yerleşsin.
+- 6 slayt korunsun. Yeni slayt ekleyip desteyi dağıtma; bir fikir gerekiyorsa mevcut slayta yerleştir.
+- Kaynak slaytlarda neyin ne olduğu yazmıyorsa o görsele açıklama yazma.
+
+**Animasyon**
+- Kendiliğinden oynasın, tıklama gerekmesin.
+- Hızlı ve dinamik olsun. Kullanıcı yavaş akışları sürekli hızlandırdı (1,3 sn → 0,8 sn → 0,5 sn).
+- Arka planda akan görseller çok karanlık ya da çok yavaş olmasın; işler görünsün.
+
+**Çalışma şekli**
+- Kullanıcı bir şey istediğinde sadece o değişsin; "başka hiçbir şeyi değiştirme" der.
+- Her dosyayı göndermeden önce:
+  1. **PowerPoint'te açılacağından emin ol.** Bir keresinde `<a:effectLst>` iki kez yazıldı ve dosya "PowerPoint can't read this" hatası verdi. python-pptx'te `shape.shadow.inherit = False` zaten boş bir `effectLst` ekler; ikincisini ekleme, mevcut olanı kullan.
+  2. XML'de tekrar eden çocuk etiketi, yanlış eleman sırası, çakışan `cTn id` ve olmayan şekle giden `spTgt` olup olmadığını kontrol et.
+  3. Ekran görüntüsüyle görsel kontrol yap.
+- LibreOffice önizlemesi animasyonları ve yazı ışıltısını göstermez. Kullanıcıya bunu belirt; PowerPoint'te oynatılarak test edilmediğini dürüstçe söyle.
+- Dosyayı her seferinde aynı isimle, indirilebilir şekilde gönder.
+
+## 6. Teknik notlar
+
+- Slayt 13,333 × 7,5 inç.
+- Fontlar:
+  - Opt3 slaytı: Georgia ve Arial
+  - Benim destem: 'MB Corpo A Title Cond Office' (başlık) ve 'MB Corpo S Text Office (Light)'
+- Renkler: lacivert/gri gradyan arka plan; vurgu turkuaz 1F7C84 veya açık turkuaz ışıltı 9FD8E0.
+- Animasyon yazımı (bkz. `scripts/anim.py`):
+  - Tüm efektler `withEffect` olarak ve id'si 4 olan otomatik başlayan grup içinde yer alır.
+  - Mevcut bir slayta eklerken yeni `cTn` id'leri en büyük id + 1'den başlatılır.
+  - Yazı içeren şekiller `bldP` ile `bldLst`'e eklenir; mevcut `grpId`'ler korunur.
+- 360° turdaki kart yerleşimi:
+  - Merkez (6,67; 4,2), yarıçaplar RX 5,3 ve RY 2,54, üs 2,6 olan bir süper-elips.
+  - 16 eşit yay aralığı; 1 ile 16 saat 12'ye simetrik.
+  - Doğu Ekspresi kartı, uzun yazıyı kapatmasın diye 0,36 inç yukarı alındı.
