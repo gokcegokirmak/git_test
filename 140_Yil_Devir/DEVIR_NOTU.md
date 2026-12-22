@@ -2,6 +2,16 @@
 
 Bu not yeni bir sohbette işe kaldığımız yerden devam etmek için yazıldı. Yeni sohbetteki Claude: önce bu dosyanın tamamını oku, sonra işe başla. Kullanıcıya bu bilgileri tekrar sorma.
 
+## 0. EN GÜNCEL DURUM (22 Aralık 2026): önce burayı oku
+
+- Kullanıcı `ODMD_140_Years_360_Tur.pptx` için "hâlâ istediğim gibi olmadı, animasyon geçişleri sunuma uyum sağlamadı" dedi. Sunumun son hâli olarak `140_Yil_Inovasyon.pptx`'i gönderdi (repodakiyle birebir aynıydı).
+- 360° tur artık **ana destenin 4. slaytının içinde**; deste 6 slayt kaldı. Güncel dosya: `140_Yil_Inovasyon.pptx`. Diğer 5 slayta dokunulmadı.
+- Akış: halka ortada açılır (içinde Boğaz videosu, 0°) → 3,2. sn'de tur başlar, 18 kalem × 0,5 sn; yaylar sayaçla aynı hızda çizilir, aktif kalemin adı merkezde yazar, 8 fotoğraf halkanın iki yanında açılıp kalır → 13,1. sn'de halka sola kayar → 4 grup listesi gelir, yaklaşık 16. sn'de biter.
+- Fotoğrafı olmayan kalemlerde artık numaralı koyu kart YOK; sadece adı merkezde geçer. Yeni fotoğraf gelirse script'teki `GROUPS` listesine dosya ve konum eklenir.
+- Script: `scripts/build360_entegre.py kaynak.pptx cikti.pptx`. Kaynak, turdan ÖNCEKİ deste olmalı (git geçmişinde). Tura özel şekiller düzenleme görünümünde slaytın altında durur; silinmemeli.
+- PowerPoint'te oynatılarak test edilmedi; kullanıcının geri bildirimi bekleniyor. Bölüm 4 eski, ayrı tur dosyasını anlatır.
+- Açık: 5. slaytta "IZLENME, ERIŞIM, GÖSTERIM, DEĞERI" yazılarında İ noktaları eksik; kullanıcıya soruldu.
+
 ## 1. Kim, ne için
 
 - Kullanıcı Mercedes-Benz Türkiye'de "140 Yıllık İnovasyon" iletişimi üzerinde çalışıyor. Türkçe yazıyor, samimi bir dil kullanıyor ("kanka").
