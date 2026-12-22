@@ -12,7 +12,7 @@ _B = {'b': True, 'font': SANS_R}
 MESAJ = [[('Bu tarihi yılı, ', {}), ('360 derece', _B), (' kurguladığımız kapsamlı iletişim çalışmalarımızla', {})],
          [('toplam ', {}), ('1.000 paydaşımıza', _B), (' anlatmayı başardık.', {})]]
 SHRINK, SHRINK_D = 800, 1100                      # 2026 büyük açılır, sonra küçülüp yerine oturur
-SMALL, SMALL_CY = .50, 2.55                        # oturduğu boy (büyüğe oranı) ve yüksekliği
+SMALL, SMALL_CY = .50, 1.65                        # oturduğu boy (büyüğe oranı) ve yüksekliği
 OPEN, LINE, GO, SPEED = 1800, 2600, 3500, .75      # başlık, çizginin gelişi, aracın kalkışı, süre katsayısı (1 = ilk hız, küçük = hızlı)
 
 
@@ -57,8 +57,8 @@ def main(src, dst):
     zemin = pic(s, f'{IMG}/zemin.jpg', 0, 0, SW, SH, name='Açılış zemini')
     thread.addprevious(zemin._element)
     big = big_year(s, '2026')
-    h = textbox(s, 1.5, 3.42, SW - 3, .9, [[('Şimdi sıra ', {}), ('bizde.', {'i': True})]], 48, font=SERIF, align='c', anchor='m', name='Şimdi sıra bizde')
-    m = textbox(s, 1.4, 4.5, SW - 2.8, .9, MESAJ, 20, font=SANS, align='c', line=1.2, name='Mesaj')
+    h = textbox(s, 1.5, 2.62, SW - 3, .9, [[('Şimdi sıra ', {}), ('bizde.', {'i': True})]], 48, font=SERIF, align='c', anchor='m', name='Şimdi sıra bizde')
+    m = textbox(s, 1.4, 3.8, SW - 2.8, .9, MESAJ, 20, font=SANS, align='c', line=1.2, name='Mesaj')
     tl = TL()
     tl.move(big.shape_id, SHRINK, SHRINK_D, 0, (SMALL_CY - BIG_CY) / SH, text=True, accel=35000, decel=65000)
     tl.scale(big.shape_id, SHRINK, SHRINK_D, SMALL * 100, text=True, accel=35000, decel=65000)

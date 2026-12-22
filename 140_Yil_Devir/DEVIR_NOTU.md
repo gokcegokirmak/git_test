@@ -31,6 +31,11 @@ Bu not yeni bir sohbette işe kaldığımız yerden devam etmek için yazıldı.
 - Script: `scripts/build_2026.py` (sıra: entegre -> inovasyon -> 2026).
 - Cümle onaylandı: "Bu tarihi yılı, 360 derece kurguladığımız kapsamlı iletişim çalışmalarımızla toplam 1.000 paydaşımıza anlatmayı başardık."
 
+### Metin dili (kullanıcı kuralı)
+
+- Ajansın İngilizce sloganları birebir çevrilmez ("Otomobil sürüyor, Mercedes imzalıyor" gibi başlıklar beğenilmedi). Başlık doğal Türkçe olacak ve olayı tek başına anlatacak; açıklama kim, ne, neden önemli sorularını cevaplayacak.
+- 4. slaytta 2026 yukarıda durur (`SMALL_CY`), yazılar altında ferah aralıkla ortalanır.
+
 ## 1. Kim, ne için
 
 - Kullanıcı Mercedes-Benz Türkiye'de "140 Yıllık İnovasyon" iletişimi üzerinde çalışıyor. Türkçe yazıyor, samimi bir dil kullanıyor ("kanka").
