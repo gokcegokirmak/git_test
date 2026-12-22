@@ -16,8 +16,10 @@ Bu not yeni bir sohbette işe kaldığımız yerden devam etmek için yazıldı.
 
 - Kullanıcının isteğiyle 2. slayttan sonra eklendi; deste artık **7 slayt** (360° slaytı 5. sırada). Bir PR ödül başvurusu için.
 - İçerik ve görseller ajansın PDF'inden: `kaynaklar/yuklenen_dosyalar/MB140_Updated_V3_ajans_referans.pdf`. Metinler Türkçeye uyarlandı.
-- Kurgu: yıl kilometre sayacı gibi döner, 13 inovasyon (1886–2023) 3'er sn sahneye girer, sonda sayaç 2025'te durur, son hane ışığa dönüşür (2026 bilerek yazılmaz, sonraki slayta bırakılır). Alt çizgi sonraki slaytın zaman çizgisiyle aynı konumda. Toplam yaklaşık 44 sn.
-- Görsellerde siyah zemin saydama, ajansın kırmızısı destenin buz mavisine çevrildi (`scripts/inovasyon_gorsel.py`). Slayt: `scripts/build_inovasyon.py`; hız `DUR` değişkeninden.
+- **Kullanıcı ilk hâli reddetti** (çok mavi, fütüristik, otomatik ve hızlı). 2. sürüm: **tıklamalı** (1886 kendiliğinden gelir, 13 tıklama), mavi/neon/huzme/parıltı yok.
+- Ölçülen deste renkleri: koyu zemin #1B1F24–#202429 ve #0B0D10, yazı F4F3F0, gri D0D1D3/B9BBBE. İlk hâlin zemini #334050 idi. Yeni iş bu grilerin dışına çıkmasın; bu slaytta fütüristik efekt istenmiyor.
+- Kurgu: her tıklamada yıl kilometre sayacı gibi döner, görsel ve metin değişir. Son tıklamada örtülü otomobil ve silik "6" ile 2026 görünür. Alt çizgi sonraki slaytın zaman çizgisiyle aynı konumda.
+- Görseller nötr griye çevrildi (`scripts/inovasyon_gorsel.py`). Slayt: `scripts/build_inovasyon.py`.
 - Teyit bekleyen: 1950 (ezilme bölgesi patenti 1951) ve 1990 (ESP seri üretimde 1995) tarihleri ajans sunumundaki gibi bırakıldı.
 - **Askıda:** 360° turunun yavaşlatılması (0,5 → 0,8 sn/kalem) ve 10 eksik fotoğraf. Kullanıcı fotoğrafları gönderecek.
 
