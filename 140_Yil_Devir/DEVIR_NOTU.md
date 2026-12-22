@@ -20,7 +20,7 @@ Bu not yeni bir sohbette işe kaldığımız yerden devam etmek için yazıldı.
 - Ölçülen deste renkleri: koyu zemin #1B1F24–#202429 ve #0B0D10, yazı F4F3F0, gri D0D1D3/B9BBBE. İlk hâlin zemini #334050 idi. Yeni iş bu grilerin dışına çıkmasın; bu slaytta fütüristik efekt istenmiyor.
 - Kurgu: her tıklamada yıl kilometre sayacı gibi döner, görsel ve metin değişir. Son tıklamada sayaç 2024, 2025, 2026 diye ilerler; 2026 büyür ve tek başına kalır (kullanıcı "Cevaplar yeni başlıyor" metnini beğenmedi, 2026 yanında yazı istemiyor). Alt çizgi sonraki slaytın zaman çizgisiyle aynı konumda.
 - Görseller nötr griye çevrildi (`scripts/inovasyon_gorsel.py`). Slayt: `scripts/build_inovasyon.py`.
-- Teyit bekleyen: 1950 (ezilme bölgesi patenti 1951) ve 1990 (ESP seri üretimde 1995) tarihleri ajans sunumundaki gibi bırakıldı.
+- Tarihler kullanıcı onayıyla düzeltildi: 1950 -> 1951 (ezilme bölgesi patent başvurusu, 23 Ocak 1951, DBP 854157) ve 1990 -> 1995 (ESP seri üretimde, S 600 Coupé). Ajans PDF’inde eski yıllar yazar.
 - **Askıda:** 360° turunun yavaşlatılması (0,5 → 0,8 sn/kalem) ve 10 eksik fotoğraf. Kullanıcı fotoğrafları gönderecek.
 
 ### 4. slayt: 2026 / Şimdi sıra bizde (22 Aralık 2026)
