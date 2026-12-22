@@ -12,6 +12,15 @@ Bu not yeni bir sohbette işe kaldığımız yerden devam etmek için yazıldı.
 - PowerPoint'te oynatılarak test edilmedi; kullanıcının geri bildirimi bekleniyor. Bölüm 4 eski, ayrı tur dosyasını anlatır.
 - Açık: 5. slaytta "IZLENME, ERIŞIM, GÖSTERIM, DEĞERI" yazılarında İ noktaları eksik; kullanıcıya soruldu.
 
+### Yeni 3. slayt: İnovasyon Yolculuğu (22 Aralık 2026)
+
+- Kullanıcının isteğiyle 2. slayttan sonra eklendi; deste artık **7 slayt** (360° slaytı 5. sırada). Bir PR ödül başvurusu için.
+- İçerik ve görseller ajansın PDF'inden: `kaynaklar/yuklenen_dosyalar/MB140_Updated_V3_ajans_referans.pdf`. Metinler Türkçeye uyarlandı.
+- Kurgu: yıl kilometre sayacı gibi döner, 13 inovasyon (1886–2023) 3'er sn sahneye girer, sonda sayaç 2025'te durur, son hane ışığa dönüşür (2026 bilerek yazılmaz, sonraki slayta bırakılır). Alt çizgi sonraki slaytın zaman çizgisiyle aynı konumda. Toplam yaklaşık 44 sn.
+- Görsellerde siyah zemin saydama, ajansın kırmızısı destenin buz mavisine çevrildi (`scripts/inovasyon_gorsel.py`). Slayt: `scripts/build_inovasyon.py`; hız `DUR` değişkeninden.
+- Teyit bekleyen: 1950 (ezilme bölgesi patenti 1951) ve 1990 (ESP seri üretimde 1995) tarihleri ajans sunumundaki gibi bırakıldı.
+- **Askıda:** 360° turunun yavaşlatılması (0,5 → 0,8 sn/kalem) ve 10 eksik fotoğraf. Kullanıcı fotoğrafları gönderecek.
+
 ## 1. Kim, ne için
 
 - Kullanıcı Mercedes-Benz Türkiye'de "140 Yıllık İnovasyon" iletişimi üzerinde çalışıyor. Türkçe yazıyor, samimi bir dil kullanıyor ("kanka").
