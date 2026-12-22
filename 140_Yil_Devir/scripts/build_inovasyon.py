@@ -1,6 +1,7 @@
 """2. slayttan sonra 'İnovasyon Yolculuğu' slaytını ekler. Kullanım: python build_inovasyon.py kaynak.pptx cikti.pptx
 1886 slaytla birlikte gelir; sonra HER TIKLAMA bir sonraki yılı getirir. Renkler destenin nötr koyu grileri.
-Bekleyen sahneler düzenleme görünümünde slaytın 8 inç altında durur; final sahnesi yerindedir."""
+Son tıklamada sayaç 2024, 2025, 2026 diye ilerler; 2026 büyüyerek ortaya gelir ve ekranda tek başına kalır.
+Bekleyen sahneler düzenleme görünümünde slaytın 8 inç altında durur; büyük 2026 yerindedir."""
 import sys, os, re
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 from lxml import etree
@@ -43,6 +44,22 @@ SCENES = [
 clamp = lambda v: max(0., min(1., v))
 out3 = lambda u: 1 - (1 - clamp(u)) ** 3
 io = lambda u: (lambda u: u * u * (3 - 2 * u))(clamp(u))
+# büyük 2026: bir sonraki slayt birebir aynı yerde, aynı boyda başlar (build_2026.py bunları kullanır)
+YX, YY, PITCH, YH, YS = .54, .85, .98, 2.1, 150
+BIG, BIG_CY = 1.64, 1.98
+
+
+def big_digits(s, prefix):
+    x0 = SW / 2 - 2 * PITCH * BIG
+    res = []
+    for p, dg in enumerate('2026'):
+        tb = textbox(s, x0 + p * PITCH * BIG, BIG_CY - YH * BIG / 2, PITCH * BIG, YH * BIG, [[(dg, {})]], YS * BIG, font=SERIF,
+                     align='c', anchor='m', name=f'{prefix} {p + 1} ({dg})')
+        tb.text_frame.word_wrap = False
+        res.append(tb)
+    return res
+
+
 xyear = lambda y: 1.39 + (y - 1886) * (11.53 - 1.39) / 140      # sonraki slaytın 1886 ve 2026 noktaları
 
 
@@ -71,9 +88,9 @@ class TL(Timeline):
             if f is None:
                 continue
             tav = ''.join(
-                f'<p:tav tm="{k * 10000}"><p:val><p:strVal val="#ppt_{ax}'
-                + (f'{f(k / 10) / (SW if ax == "x" else SH):+.5f}' if ax in 'xy' else f'*{f(k / 10):.4f}')
-                + '"/></p:val></p:tav>' for k in range(11))
+                f'<p:tav tm="{k * 5000}"><p:val><p:strVal val="#ppt_{ax}'
+                + (f'{f(k / 20) / (SW if ax == "x" else SH):+.5f}' if ax in 'xy' else f'*{f(k / 20):.4f}')
+                + '"/></p:val></p:tav>' for k in range(21))
             b += (f'<p:anim calcmode="lin" valueType="num"><p:cBhvr additive="base"><p:cTn id="{{ID}}" dur="{dur}" '
                   f'fill="hold"/><p:tgtEl><p:spTgt spid="{spid}"/></p:tgtEl><p:attrNameLst><p:attrName>ppt_{ax}'
                   f'</p:attrName></p:attrNameLst></p:cBhvr><p:tavLst>{tav}</p:tavLst></p:anim>')
@@ -118,48 +135,47 @@ def main(src, dst):
     lst = prs.slides._sldIdLst
     el = lst[-1]; lst.remove(el); lst.insert(2, el)
     tl, n = TL(), len(SCENES)
-    ALL = SCENES + [('2026', (2.0, .2, 11.2), 'Z', '140 yıllık sorular.\nCevaplar yeni başlıyor.', None)]
+    ALL = SCENES
 
     # ---------- şekiller (z sırası: zemin, görseller, çizgi, metin)
     pic(s, f'{IMG}/zemin.jpg', 0, 0, SW, SH, name='Zemin')
     imgs, texts = [], []
     for i, (yr, (x, y, w), mode, head, desc) in enumerate(ALL):
-        im = pic(s, f'{IMG}/{"final" if i == n else yr}.png', x, y + (0 if i == n else PARK), w, name=f'{yr} görsel')
-        im._element.nvPicPr.cNvPr.set('descr', 'Örtülü otomobil' if i == n else yr + ': ' + head.replace('\n', ' '))
+        im = pic(s, f'{IMG}/{yr}.png', x, y + PARK, w, name=f'{yr} görsel')
+        im._element.nvPicPr.cNvPr.set('descr', yr + ': ' + head.replace('\n', ' '))
         imgs.append(im)
     base = hline(s, .78, LINE_Y, 11.78, PAPER, .75, alpha=25, name='Zaman çizgisi')
-    stops = [xyear(int(a[0])) for a in ALL]
+    stops = [xyear(int(a[0])) for a in ALL] + [xyear(2026)]
     segs, dots = [], []
     for i, xs in enumerate(stops):
         p0 = .78 if i == 0 else stops[i - 1]
-        segs.append(hline(s, p0, LINE_Y, xs - p0, PAPER, 1.25, alpha=80, name=f'Çizgi {ALL[i][0]}'))
+        segs.append(hline(s, p0, LINE_Y, xs - p0, PAPER, 1.25, alpha=80, name=f'Çizgi {(ALL + [("2026",)])[i][0]}'))
     for i, xs in enumerate(stops):
-        d = rect(s, xs - .04, LINE_Y - .04, .08, .08, PAPER, alpha=35 if i == n else 100, shape=MSO_SHAPE.OVAL, name=f'Durak {ALL[i][0]}')
+        d = rect(s, xs - .04, LINE_Y - .04, .08, .08, PAPER, shape=MSO_SHAPE.OVAL, name=f'Durak {(ALL + [("2026",)])[i][0]}')
         dots.append(d)
     ey = label(s, .7, .55, 6, '140 Years of Innovation', color=BODY, size=10, name='Üst etiket')
     for i, (yr, _, _, head, desc) in enumerate(ALL):
-        pk = 0 if i == n else PARK
+        pk = PARK
         a, b = head.split('\n')
         t = [textbox(s, .7, 3.25 + pk, 4.7, 1.2, [[(a, {})], [(b, {'i': True})]], 32, font=SERIF, line=.98, name=f'{yr} başlık')]
         if desc:
             t.append(textbox(s, .7, 4.55 + pk, 4.1, 1.4, [[(desc, {})]], 16, font=SANS, color=BODY, line=1.12, name=f'{yr} açıklama'))
         texts.append(t)
     # yıl haneleri: değişmeyen hane yerinde kalır, değişen hane sayaç gibi yuvarlanır
-    YX, YY, PITCH, YH, ROLL, RD = .54, .85, .98, 2.1, 1.7, 520
+    ROLL, RD = 1.7, 520
     digits = {}                                   # sahne -> [(hane, giren, çıkan)]
     cur = [None] * 4
-    for i, a in enumerate(ALL):
+    for i, a in enumerate(ALL + [('2024',), ('2025',), ('2026',)]):
         digits[i] = []
         for p in range(4):
             if cur[p] is None or cur[p][0] != a[0][p]:
-                fin = all(q[0][p] == a[0][p] for q in ALL[i:])          # finalde ekranda kalacak
-                ghost = i == n and p == 3                               # 2026'nın 6'sı: silik, sonraki slayta bırakılır
-                pk = 0 if fin else PARK
-                tb = textbox(s, YX + p * PITCH, YY + pk, PITCH, YH, [[(a[0][p], {'alpha': 16} if ghost else {})]], 150, font=SERIF,
+                pk = PARK
+                tb = textbox(s, YX + p * PITCH, YY + pk, PITCH, YH, [[(a[0][p], {})]], YS, font=SERIF,
                              align='c', anchor='m', name=f'Yıl {a[0]} hane {p + 1}')
                 tb.text_frame.word_wrap = False
                 digits[i].append((p, (tb, pk), cur[p][1] if cur[p] else None))
                 cur[p] = (a[0][p], (tb, pk))
+    big = big_digits(s, 'Büyük 2026')
 
     # ---------- animasyon
     tl.fade_in(ey.shape_id, 200, 800, text=True)
@@ -171,7 +187,7 @@ def main(src, dst):
             for t in texts[i - 1]:
                 tl.leave(t.shape_id, 0, 300, text=True)
         o = 0 if i else 500                       # 1886 slayt geçişinden sonra başlar
-        pk = 0 if i == n else PARK
+        pk = PARK
         sg = {'R': 1, 'L': -1, 'Z': 0}[mode]
         im = imgs[i]
         tl.fx(im.shape_id, o + (200 if i else 0), 1300, fade=900, x=(lambda u: sg * 1.1 * (1 - out3(u))) if sg else None,
@@ -187,9 +203,30 @@ def main(src, dst):
         tl.wipe_in(segs[i].shape_id, o + 100, 700, 'left')
         tl.fade_in(dots[i].shape_id, o + 650, 300)
 
+    # ---------- son tıklama: 2023 -> 2024 -> 2025 -> 2026, sonra 2026 büyüyerek öne çıkar
+    tl.click()
+    tl.leave(imgs[-1].shape_id, 0, 700)
+    for t in texts[-1]:
+        tl.leave(t.shape_id, 0, 300, text=True)
+    tl.leave(ey.shape_id, 0, 500, text=True)
+    tl.wipe_in(segs[n].shape_id, 100, 1900, 'left')
+    for k, (d, rd) in enumerate(((0, 480), (560, 520), (1160, 700))):       # giderek ağırlaşan sayaç
+        for p, (tb, dp), old in digits[n + k]:
+            tl.leave(old[0].shape_id, d, rd, text=True, fade=rd // 2, y=lambda u, q=old[1]: -q - ROLL * io(u))
+            tl.fx(tb.shape_id, d, rd, text=True, fade=rd, y=lambda u, q=dp: -q + ROLL * (1 - io(u)))
+    tl.fade_in(dots[n].shape_id, 1800, 300)
+    G0 = 2150
+    ease = lambda u: io(u) * .35 + out3(u) * .65
+    for p in range(4):
+        sx, sy = YX + (p + .5) * PITCH, YY + YH / 2
+        bx = SW / 2 + (p - 1.5) * PITCH * BIG
+        tl.fx(big[p].shape_id, G0, 1500, text=True, x=lambda u, d=sx - bx: d * (1 - ease(u)), y=lambda u: (sy - BIG_CY) * (1 - ease(u)),
+              w=lambda u: 1 / BIG + (1 - 1 / BIG) * ease(u))
+        tl.disappear(cur[p][1][0].shape_id, G0, text=True)
+
     finish(s, tl, 'fade', notes=(
-        f'1886 kendiliğinden gelir. Her tıklama bir sonraki yılı getirir (toplam {n} tıklama). Son tıklamada örtülü otomobil ve '
-        'silik 2026 görünür; bir sonraki tıklama 2026’ya giden slayta geçer.'))
+        f'1886 kendiliğinden gelir. Her tıklama bir sonraki yılı getirir (toplam {n} tıklama). Son tıklamada sayaç 2024, 2025, '
+        '2026 diye ilerler ve 2026 büyür. Bir sonraki tıklamada yeni slayt aynı 2026 ile başlar.'))
     prs.save(dst)
     print('tıklama', len(tl.cuts), 'şekil', len(s.shapes))
 

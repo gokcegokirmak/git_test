@@ -18,10 +18,16 @@ Bu not yeni bir sohbette işe kaldığımız yerden devam etmek için yazıldı.
 - İçerik ve görseller ajansın PDF'inden: `kaynaklar/yuklenen_dosyalar/MB140_Updated_V3_ajans_referans.pdf`. Metinler Türkçeye uyarlandı.
 - **Kullanıcı ilk hâli reddetti** (çok mavi, fütüristik, otomatik ve hızlı). 2. sürüm: **tıklamalı** (1886 kendiliğinden gelir, 13 tıklama), mavi/neon/huzme/parıltı yok.
 - Ölçülen deste renkleri: koyu zemin #1B1F24–#202429 ve #0B0D10, yazı F4F3F0, gri D0D1D3/B9BBBE. İlk hâlin zemini #334050 idi. Yeni iş bu grilerin dışına çıkmasın; bu slaytta fütüristik efekt istenmiyor.
-- Kurgu: her tıklamada yıl kilometre sayacı gibi döner, görsel ve metin değişir. Son tıklamada örtülü otomobil ve silik "6" ile 2026 görünür. Alt çizgi sonraki slaytın zaman çizgisiyle aynı konumda.
+- Kurgu: her tıklamada yıl kilometre sayacı gibi döner, görsel ve metin değişir. Son tıklamada sayaç 2024, 2025, 2026 diye ilerler; 2026 büyür ve tek başına kalır (kullanıcı "Cevaplar yeni başlıyor" metnini beğenmedi, 2026 yanında yazı istemiyor). Alt çizgi sonraki slaytın zaman çizgisiyle aynı konumda.
 - Görseller nötr griye çevrildi (`scripts/inovasyon_gorsel.py`). Slayt: `scripts/build_inovasyon.py`.
 - Teyit bekleyen: 1950 (ezilme bölgesi patenti 1951) ve 1990 (ESP seri üretimde 1995) tarihleri ajans sunumundaki gibi bırakıldı.
 - **Askıda:** 360° turunun yavaşlatılması (0,5 → 0,8 sn/kalem) ve 10 eksik fotoğraf. Kullanıcı fotoğrafları gönderecek.
+
+### 4. slayt: 2026 / Şimdi sıra bizde (22 Aralık 2026)
+
+- Kullanıcının isteğiyle eski "140 Years of Innovation" slaytının logo ve iki paragrafı çıktı; önceki slaytla aynı 2026 ile başlar, "Şimdi sıra bizde." ve mesaj kelime kelime gelir. Alttaki zaman çizgisi ve araçlar kaldı, 1,3 kat yavaş (`SLOW`).
+- Script: `scripts/build_2026.py` (sıra: entegre -> inovasyon -> 2026). 2026'nın yeri/boyu `build_inovasyon.py` içindeki `BIG` ve `BIG_CY`; iki slaytta aynı kalmalı.
+- **Onay bekleyen cümle:** "Bu tarihi yılı, 360 derece kurguladığımız kapsamlı iletişim çalışmalarımızla toplam 1.000 paydaşımıza anlatmayı başardık." Sayı (1.000) sesli yazımdan anlaşıldı, teyit edilmeli.
 
 ## 1. Kim, ne için
 
