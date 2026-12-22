@@ -6,7 +6,7 @@ Bu not yeni bir sohbette işe kaldığımız yerden devam etmek için yazıldı.
 
 - Kullanıcı `ODMD_140_Years_360_Tur.pptx` için "hâlâ istediğim gibi olmadı, animasyon geçişleri sunuma uyum sağlamadı" dedi. Sunumun son hâli olarak `140_Yil_Inovasyon.pptx`'i gönderdi (repodakiyle birebir aynıydı).
 - 360° tur artık **ana destenin 4. slaytının içinde**; deste 6 slayt kaldı. Güncel dosya: `140_Yil_Inovasyon.pptx`. Diğer 5 slayta dokunulmadı.
-- Akış: halka ortada açılır (içinde Boğaz videosu, 0°) → 3,2. sn'de tur başlar, 18 kalem × 0,5 sn; yaylar sayaçla aynı hızda çizilir, aktif kalemin adı merkezde yazar, 8 fotoğraf halkanın iki yanında açılıp kalır → 13,1. sn'de halka sola kayar → 4 grup listesi gelir, yaklaşık 16. sn'de biter.
+- Akış: halka ortada açılır → 3,2. sn'de tur başlar, 18 kalem × 0,8 sn; kalem adı halkanın ortasında 30 punto serif, derece sayacı üstünde küçük, tur boyunca halkanın içi koyulaşır (kullanıcı eski 14 punto adı okunaksız buldu); 12 fotoğraf iki yanda açılıp kalır → 18,5. sn'de halka sola kayar → 4 grup listesi, yaklaşık 21. sn'de biter.
 - Fotoğrafı olmayan kalemlerde artık numaralı koyu kart YOK; sadece adı merkezde geçer. Yeni fotoğraf gelirse script'teki `GROUPS` listesine dosya ve konum eklenir.
 - Script: `scripts/build360_entegre.py kaynak.pptx cikti.pptx`. Kaynak, turdan ÖNCEKİ deste olmalı (git geçmişinde). Tura özel şekiller düzenleme görünümünde slaytın altında durur; silinmemeli.
 - PowerPoint'te oynatılarak test edilmedi; kullanıcının geri bildirimi bekleniyor. Bölüm 4 eski, ayrı tur dosyasını anlatır.
@@ -21,7 +21,7 @@ Bu not yeni bir sohbette işe kaldığımız yerden devam etmek için yazıldı.
 - Kurgu: her tıklamada yıl kilometre sayacı gibi döner, görsel ve metin değişir. Son tıklamada sayaç 2024, 2025, 2026 diye ilerler; 2026 büyür ve tek başına kalır (kullanıcı "Cevaplar yeni başlıyor" metnini beğenmedi, 2026 yanında yazı istemiyor). Alt çizgi sonraki slaytın zaman çizgisiyle aynı konumda.
 - Görseller nötr griye çevrildi (`scripts/inovasyon_gorsel.py`). Slayt: `scripts/build_inovasyon.py`.
 - Tarihler kullanıcı onayıyla düzeltildi: 1950 -> 1951 (ezilme bölgesi patent başvurusu, 23 Ocak 1951, DBP 854157) ve 1990 -> 1995 (ESP seri üretimde, S 600 Coupé). Ajans PDF’inde eski yıllar yazar.
-- **Askıda:** 360° turunun yavaşlatılması (0,5 → 0,8 sn/kalem) ve 10 eksik fotoğraf. Kullanıcı fotoğrafları gönderecek.
+- **360 turunda hâlâ fotoğrafı olmayan 6 kalem:** Özel İndirimler, Sanat İş Birliği, SEO & SEM, Sektörel Medya, Müşteri & Acente Etkinlikleri, OneWeb / CRM. İç İletişim fotoğrafı düşük çözünürlüklü, yenisi istenebilir. Festival, Kırmızı Çocuklar, Açıkhava (kullanıcı gönderdi), Klasik Araç ve Şirket Etkinliği (desteden) eklendi.
 
 ### 4. slayt: 2026 / Şimdi sıra bizde (22 Aralık 2026)
 

@@ -1,5 +1,5 @@
 """Ana destenin 4. slaytına (360° İletişim) 360° turu gömer.
-Akış: halka ortada açılır -> 18 kalem x 0,5 sn tur, fotoğraflar açılır -> halka sola kayar, 4 grup listesi gelir.
+Akış: halka ortada açılır -> 18 kalem x 0,8 sn tur, fotoğraflar açılır -> halka sola kayar, 4 grup listesi gelir.
 Tura özel şekiller düzenleme görünümünde slaytın 8 inç ALTINDA durur; animasyon onları yerine taşır.
 Kullanım: python build360_entegre.py kaynak.pptx cikti.pptx"""
 import sys, os, io, math
@@ -19,26 +19,26 @@ CX, CY, R = 3.75, 4.45, 1.95            # halkanın slayttaki son yeri
 TX = SW / 2                             # turdaki merkez (aynı yükseklik)
 OFF = TX - CX
 PARK = 8.0
-STEP, T0 = 500, 3200                    # video 0,2 sn'de başlar, tur 3 sn sonra
+STEP, T0 = 800, 3200                    # video 0,2 sn'de başlar, tur 3 sn sonra
 PAPER = RGBColor(0xF4, 0xF3, 0xF0)
 # (ad, foto, (x, y, w, h), yatay kırpma odağı)
 GROUPS = [
-    [('S-Serisi Dünya Prömiyeri', 'sclass.jpg', (7.95, .5, 2.55, 1.72), .5),
-     ('C 200 4MATIC\n140th Year Edition', 'c200.jpg', (10.6, .95, 2.05, 1.6), .55),
-     ('140. Yıl Doğu Ekspresi', 'dogu.jpg', (9.35, 2.65, 3.3, 2.03), .5),
-     ('Özel İndirimler', None, None, 0)],
-    [('140 Year Festival', None, None, 0),
-     ('140 Years. 140 Places.', 'places.jpg', (10.62, 4.78, 2.03, 1.6), .35),
-     ('Klasik Araç Sergileme', None, None, 0),
-     ('MB Müzesi Stuttgart', 'muze.jpg', (8.98, 5.28, 1.54, 1.6), .33),
-     ('Sanat İş Birliği', None, None, 0),
-     ('Kırmızı Çocuklar\nDerneği Bağışı', None, None, 0)],
-    [('Dijital Kampanya\n& İş Birlikleri', 'kampanya.jpg', (1.6, 5.42, 2.45, 1.6), .5),
-     ('SEO & SEM', None, None, 0), ('Sektörel Medya', None, None, 0),
-     ('Açıkhava', 'acikhava.jpg', (.7, 3.4, 3.0, 1.92), .5)],
+    [('S-Serisi\nDünya Prömiyeri', 'sclass.jpg', (7.95, .5, 2.55, 1.55), .5),
+     ('C 200 4MATIC\n140th Year Edition', 'c200.jpg', (10.6, .5, 2.05, 1.55), .55),
+     ('140. Yıl\nDoğu Ekspresi', 'dogu.jpg', (9.3, 2.15, 3.35, 1.6), .5),
+     ('Özel\nİndirimler', None, None, 0)],
+    [('140 Year\nFestival', 'festival.jpg', (9.05, 3.85, 2.0, 1.5), .42),
+     ('140 Years.\n140 Places.', 'places.jpg', (11.15, 3.85, 1.5, 1.5), .5),
+     ('Klasik Araç\nSergileme', 'klasik.jpg', (10.1, 5.45, .95, 1.5), .5),
+     ('MB Müzesi\nStuttgart', 'muze.jpg', (8.85, 5.45, 1.15, 1.5), .03),
+     ('Sanat\nİş Birliği', None, None, 0),
+     ('Kırmızı Çocuklar\nDerneği Bağışı', 'kirmizi.jpg', (11.15, 5.45, 1.5, 1.5), .5)],
+    [('Dijital Kampanya\n& İş Birlikleri', 'kampanya.jpg', (2.9, 5.35, 1.45, 1.6), .5),
+     ('SEO & SEM', None, None, 0), ('Sektörel\nMedya', None, None, 0),
+     ('Açıkhava', 'acikhava.jpg', (.7, 3.6, 2.1, 3.35), .5)],
     [('Müşteri & Acente\nEtkinlikleri', None, None, 0), ('OneWeb / CRM', None, None, 0),
-     ('Şirket Etkinliği', None, None, 0),
-     ('İç İletişim', 'iciletisim.jpg', (1.6, 1.95, 2.1, 1.35), .5)],
+     ('Şirket\nEtkinliği', 'sirket.jpg', (.7, 1.95, 3.65, 1.55), .5),
+     ('İç İletişim', 'iciletisim.jpg', (2.9, 3.6, 1.45, 1.65), .5)],
 ]
 N = sum(map(len, GROUPS))
 T1 = T0 + N * STEP
@@ -127,7 +127,7 @@ def main(src, dst):
     tl.play_video(mv.shape_id, 7567, delay=200)
 
     # --- merkez: sayaç + aktif kalemin adı
-    ring(by['360'], T1, None, text=True)
+    ring(by['360'], T1 + 450, 'fade', 600, text=True)
     lab = by['TextBox 31']
     tl.effect(lab.shape_id, 1000, T0 - 1000, text=True, fx=lambda t: OFF, filt='fade', fdur=700)
     tl.fade_out(lab.shape_id, T0 - 180, 180, text=True)
@@ -152,11 +152,19 @@ def main(src, dst):
                 return a + (b - a) * clamp((t - ta) / (tb - ta))
         return 360.0
 
+    # tur sırasında halkanın içi koyulaşır, kalemin adı büyük ve ortada; sayaç üstünde küçük durur
+    dark = rect(s, TX - vr, CY - vr + PARK, 2 * vr, 2 * vr, RGBColor(0x0B, 0x0D, 0x10), alpha=62, shape=MSO_SHAPE.OVAL, name='Tur iç karartma')
+    before(by['İç halka'], dark)
+    tl.effect(dark.shape_id, T0 - 500, T1 - T0 + 1200, fy=UP, filt='fade', fdur=500)
+    tl.fade_out(dark.shape_id, T1, 600)
+    z = textbox(s, TX - 1.4, CY - 0.62 + PARK, 2.8, 0.95, [[('0°', {})]], 60, font=SERIF, align='c', anchor='m', name='Tur açılış 0')
+    tl.effect(z.shape_id, 900, T0 - 900, text=True, fy=UP, filt='fade', fdur=900)
+    tl.fade_out(z.shape_id, T0 - 250, 250, text=True)
     for d in range(0, 360, 5):
-        f = textbox(s, TX - 1.4, CY - 0.62 + PARK, 2.8, 0.95, [[(f'{d}°', {})]], 60, font=SERIF, align='c', anchor='m',
-                    name=f'Tur sayaç {d:03d}')
-        a, b = (900 if d == 0 else round(t_at(d))), round(t_at(d + 5))
-        tl.effect(f.shape_id, a, b - a + 200, text=True, fy=UP, filt='fade' if d == 0 else None, fdur=900)
+        f = textbox(s, TX - .8, CY - 1.12 + PARK, 1.6, .36, [[(f'{d}°', {})]], 18, font=SERIF, align='c', anchor='m',
+                    name=f'Tur sayaç {d:03d}', color=RGBColor(0xD0, 0xD1, 0xD3))
+        a, b = round(t_at(d)), round(t_at(d + 5))
+        tl.effect(f.shape_id, a, b - a + 200, text=True, fy=UP, filt='fade' if d == 0 else None, fdur=200)
         tl.disappear(f.shape_id, b, text=True)
 
     # --- dört yay tam sayaç hızında çizilir
@@ -181,11 +189,13 @@ def main(src, dst):
         for name, photo, box, focus in items:
             t = T0 + k * STEP; k += 1
             last = k == N
-            nm = textbox(s, TX - 1.3, CY + .36 + PARK, 2.6, .55, [[(ln, {})] for ln in name.split('\n')], 14, font=SANS,
-                         align='c', name=f'Tur {k:02d} ad', color=RGBColor(255, 255, 255))
-            hold = STEP - 90 + (500 if last else 0)
-            tl.effect(nm.shape_id, t, hold + 150, text=True, fy=UP, filt='fade', fdur=140)
-            tl.fade_out(nm.shape_id, t + hold, 90, text=True)
+            nm = textbox(s, TX - 1.5, CY - .62 + PARK, 3.0, 1.3, [[(ln, {})] for ln in name.split('\n')], 30, font=SERIF,
+                         align='c', anchor='m', line=.95, name=f'Tur {k:02d} ad', color=RGBColor(255, 255, 255))
+            nm.text_frame.word_wrap = False
+            hold = STEP - 130 + (450 if last else 0)
+            tl.effect(nm.shape_id, t, hold + 200, text=True, filt='fade', fdur=200, keys=[t + 40 * i for i in range(1, 9)],
+                      fy=lambda u, t=t: -PARK + .1 * (1 - clamp((u - t) / 320)) ** 3)
+            tl.fade_out(nm.shape_id, t + hold, 130, text=True)
             if not photo:
                 continue
             x, y, w, h = box
@@ -223,7 +233,7 @@ def main(src, dst):
     s._element.find(qn('p:transition')).addnext(etree.fromstring(tl.xml()))
     s.notes_slide.notes_text_frame.text = (
         f'Slayt kendiliğinden akar, tıklama gerekmez. İlk {T1 / 1000:.0f} saniyede halka ortada 0’dan 360°’ye döner; 18 çalışma '
-        f'yarımşar saniye arayla geçer. Ardından halka sola kayar ve dört grup listesi gelir '
+        f'0,8 saniye arayla geçer. Ardından halka sola kayar ve dört grup listesi gelir '
         f'(yaklaşık {(LISTS + 2100) / 1000:.0f}. saniyede slayt son hâlindedir).')
     prs.save(dst)
     print('T1', T1, 'glide', GLIDE, 'lists', LISTS, 'done', LISTS + 2100)
