@@ -1,5 +1,5 @@
 """Ana destenin 4. slaytına (360° İletişim) 360° turu gömer.
-Akış: halka ortada açılır -> 18 kalem x 0,8 sn tur, fotoğraflar açılır -> halka sola kayar, 4 grup listesi gelir.
+Akış: halka ortada açılır -> 18 kalem x 0,7 sn tur, fotoğraflar açılır -> halka sola kayar, 4 grup listesi gelir.
 Tura özel şekiller düzenleme görünümünde slaytın 8 inç ALTINDA durur; animasyon onları yerine taşır.
 Kullanım: python build360_entegre.py kaynak.pptx cikti.pptx"""
 import sys, os, io, math
@@ -19,26 +19,30 @@ CX, CY, R = 3.75, 4.45, 1.95            # halkanın slayttaki son yeri
 TX = SW / 2                             # turdaki merkez (aynı yükseklik)
 OFF = TX - CX
 PARK = 8.0
-STEP, T0 = 800, 3200                    # video 0,2 sn'de başlar, tur 3 sn sonra
+STEP, T0 = 700, 3200                    # video 0,2 sn'de başlar, tur 3 sn sonra
 PAPER = RGBColor(0xF4, 0xF3, 0xF0)
 # (ad, foto, (x, y, w, h), yatay kırpma odağı)
+# (temsili) = kalemin kendi fotoğrafı yok; desteden kampanya görseli kondu, gerçeği gelince değişecek
+H1, H2 = 1.21, 1.175                    # sağ ve sol sütun satır yükseklikleri
 GROUPS = [
-    [('S-Serisi\nDünya Prömiyeri', 'sclass.jpg', (7.95, .5, 2.55, 1.55), .5),
-     ('C 200 4MATIC\n140th Year Edition', 'c200.jpg', (10.6, .5, 2.05, 1.55), .55),
-     ('140. Yıl\nDoğu Ekspresi', 'dogu.jpg', (9.3, 2.15, 3.35, 1.6), .5),
-     ('Özel\nİndirimler', None, None, 0)],
-    [('140 Year\nFestival', 'festival.jpg', (9.05, 3.85, 2.0, 1.5), .42),
-     ('140 Years.\n140 Places.', 'places.jpg', (11.15, 3.85, 1.5, 1.5), .5),
-     ('Klasik Araç\nSergileme', 'klasik.jpg', (10.1, 5.45, .95, 1.5), .5),
-     ('MB Müzesi\nStuttgart', 'muze.jpg', (8.85, 5.45, 1.15, 1.5), .03),
-     ('Sanat\nİş Birliği', None, None, 0),
-     ('Kırmızı Çocuklar\nDerneği Bağışı', 'kirmizi.jpg', (11.15, 5.45, 1.5, 1.5), .5)],
-    [('Dijital Kampanya\n& İş Birlikleri', 'kampanya.jpg', (2.9, 5.35, 1.45, 1.6), .5),
-     ('SEO & SEM', None, None, 0), ('Sektörel\nMedya', None, None, 0),
-     ('Açıkhava', 'acikhava.jpg', (.7, 3.6, 2.1, 3.35), .5)],
-    [('Müşteri & Acente\nEtkinlikleri', None, None, 0), ('OneWeb / CRM', None, None, 0),
-     ('Şirket\nEtkinliği', 'sirket.jpg', (.7, 1.95, 3.65, 1.55), .5),
-     ('İç İletişim', 'iciletisim.jpg', (2.9, 3.6, 1.45, 1.65), .5)],
+    [('S-Serisi\nDünya Prömiyeri', 'sclass.jpg', (7.95, .5, 2.35, H1), .5),
+     ('C 200 4MATIC\n140th Year Edition', 'c200.jpg', (10.4, .5, 2.25, H1), .55),
+     ('140. Yıl\nDoğu Ekspresi', 'dogu.jpg', (8.95, 1.81, 2.2, H1), .5),
+     ('Özel\nİndirimler', 'indirim.jpg', (11.25, 1.81, 1.4, H1), .5)],            # temsili
+    [('140 Year\nFestival', 'festival.jpg', (9.05, 3.12, 2.0, H1), .42),
+     ('140 Years.\n140 Places.', 'places.jpg', (11.15, 3.12, 1.5, H1), .5),
+     ('Klasik Araç\nSergileme', 'klasik.jpg', (11.05, 4.43, 1.6, H1), .5),
+     ('MB Müzesi\nStuttgart', 'muze.jpg', (9.05, 4.43, 1.9, H1), .5),
+     ('Sanat\nİş Birliği', 'sanat.jpg', (8.85, 5.74, 1.2, H1), .45),               # temsili
+     ('Kırmızı Çocuklar\nDerneği Bağışı', 'kirmizi.jpg', (10.15, 5.74, 2.5, H1), .5)],
+    [('Dijital Kampanya\n& İş Birlikleri', 'kampanya.jpg', (2.8, 5.775, 1.55, H2), .5),
+     ('SEO & SEM', 'seo.jpg', (.7, 5.775, 2.0, H2), .5),                            # temsili
+     ('Sektörel\nMedya', 'sektorel.jpg', (2.35, 4.5, 2.0, H2), 1),                 # teyit edilecek
+     ('Açıkhava', 'acikhava.jpg', (.7, 4.5, 1.55, H2), .5)],
+    [('Müşteri & Acente\nEtkinlikleri', 'musteri.jpg', (.7, 3.225, 2.0, H2), .5),  # teyit edilecek
+     ('OneWeb / CRM', 'oneweb.jpg', (2.8, 3.225, 1.55, H2), .95),                   # temsili
+     ('Şirket\nEtkinliği', 'sirket.jpg', (.7, 1.95, 2.2, H2), .5),
+     ('İç İletişim', 'iciletisim.jpg', (3.0, 1.95, 1.35, H2), .5)],
 ]
 N = sum(map(len, GROUPS))
 T1 = T0 + N * STEP
@@ -233,7 +237,7 @@ def main(src, dst):
     s._element.find(qn('p:transition')).addnext(etree.fromstring(tl.xml()))
     s.notes_slide.notes_text_frame.text = (
         f'Slayt kendiliğinden akar, tıklama gerekmez. İlk {T1 / 1000:.0f} saniyede halka ortada 0’dan 360°’ye döner; 18 çalışma '
-        f'0,8 saniye arayla geçer. Ardından halka sola kayar ve dört grup listesi gelir '
+        f'0,7 saniye arayla geçer. Ardından halka sola kayar ve dört grup listesi gelir '
         f'(yaklaşık {(LISTS + 2100) / 1000:.0f}. saniyede slayt son hâlindedir).')
     prs.save(dst)
     print('T1', T1, 'glide', GLIDE, 'lists', LISTS, 'done', LISTS + 2100)
