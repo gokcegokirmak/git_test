@@ -31,6 +31,11 @@ Bu not yeni bir sohbette işe kaldığımız yerden devam etmek için yazıldı.
 - Script: `scripts/build_2026.py` (sıra: entegre -> inovasyon -> 2026).
 - Cümle onaylandı: "Bu tarihi yılı, 360 derece kurguladığımız kapsamlı iletişim çalışmalarımızla toplam 1.000 paydaşımıza anlatmayı başardık."
 
+### 2. slayt: 3. slayta köprü (22 Aralık 2026)
+
+- "Şimdi sıra 360° iletişimde." çıktı. Manifesto ve Carl Benz sözü kendiliğinden gelir; tıklayınca söz çekilir, "Peki her şey nasıl başladı?" gelir, kolaj 3. slaydın zeminine kararır; sonraki tıklama 1886.
+- Script: `scripts/build_manifesto.py` (sıra: entegre -> inovasyon -> 2026 -> manifesto).
+
 ### Metin dili (kullanıcı kuralı)
 
 - Ajansın İngilizce sloganları birebir çevrilmez ("Otomobil sürüyor, Mercedes imzalıyor" gibi başlıklar beğenilmedi). Başlık doğal Türkçe olacak ve olayı tek başına anlatacak; açıklama kim, ne, neden önemli sorularını cevaplayacak.
