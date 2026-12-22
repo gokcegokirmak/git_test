@@ -49,15 +49,11 @@ YX, YY, PITCH, YH, YS = .54, .85, .98, 2.1, 150
 BIG, BIG_CY = 1.64, 1.98
 
 
-def big_digits(s, prefix):
-    x0 = SW / 2 - 2 * PITCH * BIG
-    res = []
-    for p, dg in enumerate('2026'):
-        tb = textbox(s, x0 + p * PITCH * BIG, BIG_CY - YH * BIG / 2, PITCH * BIG, YH * BIG, [[(dg, {})]], YS * BIG, font=SERIF,
-                     align='c', anchor='m', name=f'{prefix} {p + 1} ({dg})')
-        tb.text_frame.word_wrap = False
-        res.append(tb)
-    return res
+def big_year(s, name):
+    """2026 tek metin kutusu: rakam aralığı fontun kendi aralığı, destedeki başlıklarla aynı doku."""
+    tb = textbox(s, 1, BIG_CY - YH * BIG / 2, SW - 2, YH * BIG, [[('2026', {})]], round(YS * BIG), font=SERIF, align='c', anchor='m', name=name)
+    tb.text_frame.word_wrap = False
+    return tb
 
 
 xyear = lambda y: 1.39 + (y - 1886) * (11.53 - 1.39) / 140      # sonraki slaytın 1886 ve 2026 noktaları
@@ -175,7 +171,7 @@ def main(src, dst):
                 tb.text_frame.word_wrap = False
                 digits[i].append((p, (tb, pk), cur[p][1] if cur[p] else None))
                 cur[p] = (a[0][p], (tb, pk))
-    big = big_digits(s, 'Büyük 2026')
+    big = big_year(s, 'Büyük 2026')
 
     # ---------- animasyon
     tl.fade_in(ey.shape_id, 200, 800, text=True)
@@ -216,13 +212,14 @@ def main(src, dst):
             tl.fx(tb.shape_id, d, rd, text=True, fade=rd, y=lambda u, q=dp: -q + ROLL * (1 - io(u)))
     tl.fade_in(dots[n].shape_id, 1800, 300)
     G0 = 2150
-    ease = lambda u: io(u) * .35 + out3(u) * .65
+    def ease(u):                                 # ilk 225 ms yerinde durur (sayaçtan tek parça 2026'ya geçiş), sonra büyür
+        u = max(0, (u - .15) / .85)
+        return io(u) * .7 + out3(u) * .3
+    dx, dy = YX + 2 * PITCH - SW / 2, YY + YH / 2 - BIG_CY
+    tl.fx(big.shape_id, G0, 1500, text=True, fade=220, x=lambda u: dx * (1 - ease(u)), y=lambda u: dy * (1 - ease(u)),
+          w=lambda u: 1 / BIG + (1 - 1 / BIG) * ease(u))
     for p in range(4):
-        sx, sy = YX + (p + .5) * PITCH, YY + YH / 2
-        bx = SW / 2 + (p - 1.5) * PITCH * BIG
-        tl.fx(big[p].shape_id, G0, 1500, text=True, x=lambda u, d=sx - bx: d * (1 - ease(u)), y=lambda u: (sy - BIG_CY) * (1 - ease(u)),
-              w=lambda u: 1 / BIG + (1 - 1 / BIG) * ease(u))
-        tl.disappear(cur[p][1][0].shape_id, G0, text=True)
+        tl.leave(cur[p][1][0].shape_id, G0, 220, text=True)
 
     finish(s, tl, 'fade', notes=(
         f'1886 kendiliğinden gelir. Her tıklama bir sonraki yılı getirir (toplam {n} tıklama). Son tıklamada sayaç 2024, 2025, '

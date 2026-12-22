@@ -25,9 +25,11 @@ Bu not yeni bir sohbette işe kaldığımız yerden devam etmek için yazıldı.
 
 ### 4. slayt: 2026 / Şimdi sıra bizde (22 Aralık 2026)
 
-- Kullanıcının isteğiyle eski "140 Years of Innovation" slaytının logo ve iki paragrafı çıktı; önceki slaytla aynı 2026 ile başlar, "Şimdi sıra bizde." ve mesaj kelime kelime gelir. Alttaki zaman çizgisi ve araçlar kaldı, 1,3 kat yavaş (`SLOW`).
-- Script: `scripts/build_2026.py` (sıra: entegre -> inovasyon -> 2026). 2026'nın yeri/boyu `build_inovasyon.py` içindeki `BIG` ve `BIG_CY`; iki slaytta aynı kalmalı.
-- **Onay bekleyen cümle:** "Bu tarihi yılı, 360 derece kurguladığımız kapsamlı iletişim çalışmalarımızla toplam 1.000 paydaşımıza anlatmayı başardık." Sayı (1.000) sesli yazımdan anlaşıldı, teyit edilmeli.
+- Eski "140 Years of Innovation" slaytının logo ve iki paragrafı çıktı. Önceki slaytın büyük 2026'sıyla başlar, 2026 küçülüp yerine oturur (`SHRINK`, `SMALL`), ardından "Şimdi sıra bizde." ve mesaj kelime kelime gelir.
+- Araçlar ilk sürümden hızlı: süre katsayısı `SPEED = .75` (kullanıcı 1,3'ü yavaş buldu).
+- 2026 tek metin kutusu (`big_year`); ayrı rakam kutuları harf aralığını bozuyordu. Yeri/boyu `BIG`, `BIG_CY`; iki slaytta aynı kalmalı.
+- Script: `scripts/build_2026.py` (sıra: entegre -> inovasyon -> 2026).
+- Cümle onaylandı: "Bu tarihi yılı, 360 derece kurguladığımız kapsamlı iletişim çalışmalarımızla toplam 1.000 paydaşımıza anlatmayı başardık."
 
 ## 1. Kim, ne için
 
