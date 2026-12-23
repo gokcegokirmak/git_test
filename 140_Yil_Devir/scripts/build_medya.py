@@ -13,6 +13,7 @@ from build_inovasyon import TL, IMG, out3
 AS = os.path.join(HERE, '..', 'assets', 'medya')
 DECK = os.path.join(HERE, '..', 'assets', 'deck')
 INK, BODY = RGBColor(0x0B, 0x0D, 0x10), RGBColor(0xD0, 0xD1, 0xD3)
+ACCENT, WHITE = RGBColor(0xFF, 0x5A, 0x36), RGBColor(0xF4, 0xF3, 0xF0)      # vurgu: mercan
 # etiket, değer, ondalık, birim
 KPIS = [('TOPLAM ERİŞİM', 26.4, 1, 'M+'), ('TOPLAM REKLAM EŞDEĞERİ', 46.5, 1, 'M+ TL')]
 DPI = 144                               # 1920 px ekranda küpür kendi çözünürlüğünden büyük gösterilmez
@@ -105,19 +106,22 @@ def main(src, dst):
     veil = rect(s, 0, 0, SW, SH, INK, alpha=88, name='Kolaj karartma')
 
     ey = label(s, .55, .55, 8, 'MEDYA YANSIMALARIMIZ', color=BODY, size=10, name='Üst etiket')
-    hd = textbox(s, .55, .8, 12.2, .8, [[('140 yıllık hikâye, ', {}), ('yıl boyunca manşetlerdeydi.', {'i': True})]], 38, font=SERIF, name='Başlık')
+    hd = textbox(s, .55, .8, 12.2, .8, [[('140 yıllık hikâye, ', {}), ('yıl boyunca ', {'i': True}), ('manşetlerdeydi.', {'i': True, 'color': ACCENT})]], 38, font=SERIF, name='Başlık')
     col = [(SW / 2 - 5.9, 5.6), (SW / 2 + .3, 5.6)]
-    div = rect(s, SW / 2 - .005, 2.95, .01, 2.35, RGBColor(255, 255, 255), alpha=35, name='Ayraç')
-    nums, labs = [], []
+    div = rect(s, SW / 2 - .005, 2.9, .01, 2.45, RGBColor(255, 255, 255), alpha=35, name='Ayraç')
+    glows = [pic(s, f'{AS}/vurgu-isima.png', x + w / 2 - 3.6, 1.65, 7.2, 4.0, name=f'Işıma {k + 1}') for k, (x, w) in enumerate(col)]
+    nums, labs, marks = [], [], []
     for (lb, val, dec, unit), (x, w) in zip(KPIS, col):
         fr = frames(val, dec); seq = []
         for k, v in enumerate(fr):
-            tb = textbox(s, x, 2.75 + (0 if k == len(fr) - 1 else PARK), w, 1.8, [[(v, {}), (' ' + unit, {'size': 54})]], 118, font=SERIF, align='c',
+            tb = textbox(s, x, 2.6 + (0 if k == len(fr) - 1 else PARK), w, 2.0, [[(v, {'color': ACCENT}), (' ' + unit, {'size': 48, 'color': WHITE})]], 125, font=SERIF, align='c',
                          anchor='m', name=f'{lb.title()} {k}')
             tb.text_frame.word_wrap = False
             seq.append(tb)
         nums.append(seq)
-        labs.append(textbox(s, x, 4.75, w, .4, [[(lb, {})]], 14, font=SANS_R, color=BODY, align='c', spacing=300, name=f'Etiket {lb.title()}'))
+        mw = 3.3 + .29 * (len(unit) - 2)
+        marks.append(pic(s, f'{AS}/vurgu-cizgi.png', x + (w - mw) / 2, 4.54, mw, .22, name=f'Altı çizili {lb.title()}'))
+        labs.append(textbox(s, x, 4.94, w, .4, [[(lb, {})]], 16, font=SANS_R, color=WHITE, align='c', spacing=300, name=f'Etiket {lb.title()}'))
     alt = textbox(s, 0, 6.25, SW, .4, [[('Online, dijital ve basılı medya toplamı', {})]], 14, font=SANS, color=BODY, align='c', name='Kapsam')
 
     # ---------- animasyon
@@ -150,10 +154,16 @@ def main(src, dst):
             pk = 0 if k == m - 1 else PARK
             if k == 0:
                 tl.fx(tb.shape_id, at[0], 500, text=True, fade=500, y=lambda u: -PARK)
+            elif k == m - 1:                      # son değer yerine vurarak oturur
+                tl.fx(tb.shape_id, at[k], 520, text=True, y=lambda u: 0, w=lambda u: 1 + .14 * (1 - out3(u)))
             else:
-                tl.fx(tb.shape_id, at[k], 60, text=True, y=(lambda u: 0) if k == m - 1 else (lambda u: -PARK))
+                tl.fx(tb.shape_id, at[k], 60, text=True, y=lambda u: -PARK)
             if k < m - 1:
                 tl.disappear(tb.shape_id, at[k + 1], text=True)
+        # ışıma sayaçla birlikte büyür, son değerde parlar; kalem değerin altını çizer
+        tl.fade_in(glows[i].shape_id, t0, D)
+        tl.scale(glows[i].shape_id, at[-1], 420, 118, autorev=True)
+        tl.wipe_in(marks[i].shape_id, at[-1] + 120, 550, 'left')
         tl.fade_up(lb.shape_id, t0 + 300, 900, .02, text=True)
     tl.fade_in(alt.shape_id, K0 + 2600, 900, text=True)
     end = K0 + 3500
