@@ -154,12 +154,10 @@ def sahneler(prs, s):
 
 
 def tek_sayfa(prs, s):
-    """Beş proje aynı anda çıkar ve oynar; arkada 8. slayttaki klasik araç videosu."""
+    """Beş proje aynı anda çıkar ve oynar; arkada projelerin görüntülerinden hareketli fon."""
     tl, n = TL(), len(ITEMS)
-    # 8. slaytla aynı zemin (kullanıcı denemesi): karartılmış klasik araç videosu. Önceki manzara fonu: AS/fon.mp4, 30000 ms, karartmasız
-    bg = s.shapes.add_movie(f'{DECK}/classic.mp4', 0, 0, prs.slide_width, prs.slide_height, poster_frame_image=f'{DECK}/classic_poster.jpg', mime_type='video/mp4')
+    bg = s.shapes.add_movie(f'{AS}/fon.mp4', 0, 0, prs.slide_width, prs.slide_height, poster_frame_image=f'{AS}/fon_poster.jpg', mime_type='video/mp4')
     s._element.remove(s._element.find(qn('p:timing'))); bg.name = 'Hareketli fon'
-    rect(s, 0, 0, SW, SH, RGBColor(0x0B, 0x0D, 0x10), alpha=68, name='Fon karartma')
     ot = textbox(s, .55, .42, SW - 1.1, 1.05, [[(TITLE[0], {})], [(TITLE[1], {'i': True})]], 30, font=SERIF, color=WHITE, line=.95, name='Başlık')
     W, GAP = 2.3, (SW - 1.1 - 5 * 2.3) / 4
     KARE = ['kare_kamp', 'kare_glc', 'kare_melis', 'kare_c200.jpg', 'kare_en_yakit.jpg']
@@ -178,7 +176,7 @@ def tek_sayfa(prs, s):
                                name=f'KPI {i + 1}.{j + 1} {q}') for q, v in enumerate(fr)])
             a.append(textbox(s, x + 1.05, y, W - 1.05, .4, [[(k[4], {})]], 10, font=SANS_R, color=WHITE, align='r', anchor='m', name=f'KPI etiket {i + 1}.{j + 1}'))
         cols.append((m, a, ln, ks))
-    tl.play_video(bg.shape_id, 13933); tl.video_loop.append(bg.shape_id)
+    tl.play_video(bg.shape_id, 30000); tl.video_loop.append(bg.shape_id)
     tl.fx(ot.shape_id, 300, 900, text=True, fade=700, y=rise)
     for (m, a, ln, ks), it in zip(cols, ITEMS):              # hepsi aynı anda
         tl.fade_in(m.shape_id, 700, 800)

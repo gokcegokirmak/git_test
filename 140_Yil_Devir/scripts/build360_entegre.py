@@ -37,9 +37,8 @@ ITEMS = [
     ('Klasik Araç\nSergileme', 'Eylül 2026', 'klasik.jpg', (10.65, 4.6, 2.0, 1.1), .5),
     ('OneWeb / CRM', 'Eylül 2026', 'oneweb.jpg', (8.85, 5.8, 1.3, 1.15), .95),                         # temsili
     ('The 140\nFestival', '17–18 Ekim 2026', 'festival.jpg', (.7, 1.95, 3.65, 1.65), .5),
-    # tarihi henüz bilinmiyor
-    ('MB Müzesi\nStuttgart', '', 'muze.jpg', (.7, 3.7, 1.75, 1.05), .5),
-    ('Kırmızı Çocuklar\nDerneği Bağışı', '', 'kirmizi.jpg', (10.25, 5.8, 2.4, 1.15), .5),
+    ('MB Müzesi\nStuttgart', 'Aralık 2026', 'muze.jpg', (.7, 3.7, 1.75, 1.05), .5),
+    ('Kırmızı Çocuklar\nDerneği Bağışı', 'Aralık 2026', 'kirmizi.jpg', (10.25, 5.8, 2.4, 1.15), .5),
     # yıl boyunca sürenler
     ('Dijital Kampanya\n& İş Birlikleri', 'Yıl boyunca', 'kampanya.jpg', (2.55, 3.7, 1.8, 1.05), .5),
     ('SEO & SEM', 'Yıl boyunca', 'seo.jpg', (2.3, 6.15, 2.05, .8), .5),                          # temsili

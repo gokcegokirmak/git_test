@@ -47,7 +47,7 @@ Bu not yeni bir sohbette işe kaldığımız yerden devam etmek için yazıldı.
 - Açılış: halka solda + dört grup listesi sağda (çizgiler başlıkların altında; 2. grup "Marka Deneyimi & Kurumsal Sosyal Sorumluluk"). 1. tıklama: listeler çekilir, halka ortaya kayar (0°).
 - Sonraki 16 tıklama: kronolojik kalemler, halka her seferinde eşit pay (22,5°) döner, ad ve altında tarih ortada. Toplam 17 tıklama.
 - **Takvim/ay kadranlı hâl denendi, kullanıcı istemedi.** Grup numaraları (01-04) turda yok, çünkü kronolojik sırada gruplar karışıyor.
-- Tarihler kullanıcıdan. MB Müzesi Stuttgart ve Kırmızı Çocuklar Derneği Bağışı'nın tarihi yok, altı bilerek boş ("2026" yazma). OneWeb / CRM "Eylül 2026" teyit bekliyor.
+- Tarihler kullanıcıdan. MB Müzesi Stuttgart ve Kırmızı Çocuklar Derneği Bağışı: Aralık 2026. OneWeb / CRM "Eylül 2026" teyit bekliyor.
 - Script: `scripts/build360_entegre.py` (`ITEMS`). Yeni şekil kimliği her seferinde en büyük kimlikten hesaplanır.
 
 ### 6. ve 7. slayt: Neler başardık (23 Aralık 2026)
@@ -56,12 +56,14 @@ Bu not yeni bir sohbette işe kaldığımız yerden devam etmek için yazıldı.
 - **6. slayt tıklamalı** (kullanıcı isteği): her tıklamada bir proje büyük sahnede (5 tıklama). Projeler üst üste durur, 01 en üstte; öndeki çözülünce sıradaki görünür.
 - **7. slayt tek sayfa**: beş proje aynı anda çıkar ve oynar, tıklama yok. Önceki küçük kartlı özet beğenilmedi, kaldırıldı.
 - Düz gri fon istenmedi: 6'da her projenin arkasında filmlerden net, karartılmış bir sahne; 7'de bu sahnelerin aktığı `fon.mp4` (30 sn döngü). Üretim: `scripts/basari_medya.py`; sahne saniyeleri `SRC` içinde.
-- 7. slaytın fonu kullanıcı isteğiyle 8. slaytın klasik araç videosuna çevrildi (deneme); önceki manzara fonu `assets/basari/fon.mp4` duruyor.
 - Script: `scripts/build_basari.py` (eski 6. slaytı iki slaytla değiştirir). Sıra: entegre -> inovasyon -> 2026 -> manifesto -> basari -> medya.
 - `en_yakit.jpg` yalnızca 500x333 px; büyük sahnede bu yüzden daha küçük gösterilir, büyük dosya gelirse değiştirilmeli.
 
+- 7. slayta 8. slaytın klasik araç videosu fon olarak denendi, kullanıcı istemedi; manzara fonu (`fon.mp4`) kalıyor.
+
 ### 8. slayt: Medya yansımaları (23 Aralık 2026)
 
+- Son metinler (kullanıcı): "140 yıllık hikâyemizle yıl boyunca manşetlerdeydik.", "TOPLAM REKLAM EŞ DEĞERİ" (ayrı yazılır); "Online, dijital ve basılı medya toplamı" satırı silindi.
 - 23 Aralık 2026: 13 sosyal medya ekran görüntüsü (`kaynaklar/dijital`, hazırlama: `scripts/dijital_hazirla.py`) gazete küpürlerinin arasına karışık serpildi (`DIJITAL`, `DIJITAL_RAIN`); küpürlerin yeri, sırası, başlık ve KPI'lar aynı. Görüntüler 165-240 px geniş, büyütülmemeli.
 
 - Teşekkürler'den önce. Başlık "140 yıllık hikâye, yıl boyunca manşetlerdeydi." Arka planda 4. slayttaki klasik araç videosu (`classic.mp4`) karartılmış oynar. 18 küpür hızlanarak üst üste iner, sonra aynı küpürler 24 hızlı inişle (`RAIN`) üstlerine yağar, kolaj solda toplanır, iki KPI sağda sayarak gelir. Script: `scripts/build_medya.py` (sıra: entegre -> inovasyon -> 2026 -> manifesto -> medya), görseller `assets/medya/`.

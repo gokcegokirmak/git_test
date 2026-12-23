@@ -16,7 +16,7 @@ INK, BODY = RGBColor(0x0B, 0x0D, 0x10), RGBColor(0xD0, 0xD1, 0xD3)
 WHITE = RGBColor(0xFF, 0xFF, 0xFF)
 PILE, PX, PY, PS = (3.5, 3.75), .33, .55, .74      # solda toplanan yığın: merkez, konum sıkışması, küpür ölçeği
 # etiket, değer, ondalık, birim
-KPIS = [('TOPLAM ERİŞİM', 26.4, 1, 'M+'), ('TOPLAM REKLAM EŞDEĞERİ', 46.5, 1, 'M+ TL')]
+KPIS = [('TOPLAM ERİŞİM', 26.4, 1, 'M+'), ('TOPLAM REKLAM EŞ DEĞERİ', 46.5, 1, 'M+ TL')]
 DPI = 144                               # 1920 px ekranda küpür kendi çözünürlüğünden büyük gösterilmez
 PARK, VID = 8.0, 13933                  # VID: videonun süresi (ms)
 # dosya, merkez x, y, son açı, geldiği yön (derece; 0 sağ, 90 aşağı) — sıra = iniş sırası (son inen en üstte)
@@ -120,8 +120,8 @@ def main(src, dst):
     mv.name = 'Arka plan video'
     rect(s, 0, 0, SW, SH, INK, alpha=68, name='Video karartma')
     studio = pic(s, f'{AS}/studyo.jpg', 0, 0, SW, SH, name='Stüdyo zemini')
-    o1 = textbox(s, 1, .5 + PARK, SW - 2, 1.1, [[('140 yıllık hikâye,', {})]], 62, font=SERIF, align='c', anchor='m', name='Açılış 1')
-    o2 = textbox(s, 1, 1.45 + PARK, SW - 2, 1.1, [[('yıl boyunca manşetlerdeydi.', {'i': True})]], 62, font=SERIF, align='c', anchor='m', name='Açılış 2')
+    o1 = textbox(s, 1, .5 + PARK, SW - 2, 1.1, [[('140 yıllık hikâyemizle', {})]], 62, font=SERIF, align='c', anchor='m', name='Açılış 1')
+    o2 = textbox(s, 1, 1.45 + PARK, SW - 2, 1.1, [[('yıl boyunca manşetlerdeydik.', {'i': True})]], 62, font=SERIF, align='c', anchor='m', name='Açılış 2')
 
     # iniş zamanları: aralık GAP0'dan GAP1'e kısalır, son küpür küçük bir nefesten sonra gelir
     ts, t = [], START
@@ -158,7 +158,7 @@ def main(src, dst):
 
     X, CW = 7.45, 5.3                             # sağ sütun
     ey = label(s, X, .72, CW, 'MEDYA YANSIMALARIMIZ', color=WHITE, size=10, name='Üst etiket')
-    hd = textbox(s, X, 0.98, SW - X - .1, 1.15, [[('140 yıllık hikâye,', {})], [('yıl boyunca manşetlerdeydi.', {'i': True})]], 29, font=SERIF, color=WHITE, line=.98, name='Başlık')
+    hd = textbox(s, X, 0.98, SW - X - .1, 1.15, [[('140 yıllık hikâyemizle', {})], [('yıl boyunca manşetlerdeydik.', {'i': True})]], 29, font=SERIF, color=WHITE, line=.98, name='Başlık')
     nums, labs, lines = [], [], []
     for (lb, val, dec, unit), y in zip(KPIS, (2.38, 4.5)):
         lines.append(rect(s, X, y, CW, .012, WHITE, alpha=55, name=f'Çizgi {lb.title()}'))
@@ -169,7 +169,6 @@ def main(src, dst):
             seq.append(tb)
         nums.append(seq)
         labs.append(textbox(s, X, y + 1.6, CW, .35, [[(lb, {})]], 13, font=SANS_R, color=WHITE, spacing=300, name=f'Etiket {lb.title()}'))
-    alt = textbox(s, X, 6.72, CW, .35, [[('Online, dijital ve basılı medya toplamı', {})]], 13, font=SANS, color=WHITE, name='Kapsam')
 
     # ---------- animasyon
     up = lambda u: -PARK + .22 * (1 - out3(u))
@@ -204,8 +203,7 @@ def main(src, dst):
                 tl.disappear(tb.shape_id, at[k + 1], text=True)
         tl.wipe_in(lines[i].shape_id, t0 - 150, 900, 'left')
         tl.fade_up(lb.shape_id, t0 + 300, 900, .02, text=True)
-    tl.fade_in(alt.shape_id, K0 + 3100, 900, text=True)
-    end = K0 + 4000
+    end = K0 + 3400
     finish(s, tl, 'fade', notes=(f'Kendiliğinden akar. {len(CLIPS)} gazete küpürü ve {len(DIJITAL)} sosyal medya paylaşımı karışık sırayla, giderek hızlanarak üst üste iner, ardından küpürler çok hızlı bir final sekansıyla yeniden yağar (yaklaşık {rs[-1] / 1000 + .3:.0f}. saniyede biter), kolaj solda bir yığına toplanırken '
                                  f'zemin aydınlanır ve sağda iki toplam değer sayarak gelir (yaklaşık {end / 1000:.0f}. saniyede slayt son hâlindedir).'))
     prs.save(dst)
