@@ -38,9 +38,9 @@ Bu not yeni bir sohbette işe kaldığımız yerden devam etmek için yazıldı.
 
 ### 7. slayt: Medya yansımaları (23 Aralık 2026)
 
-- Teşekkürler'den önce. Başlık "Biz anlattık, Türkiye yazdı." 19 küpür hızlanarak üst üste iner, kolaj geri çekilip kararır, iki KPI sayarak gelir. Script: `scripts/build_medya.py` (sıra: entegre -> inovasyon -> 2026 -> manifesto -> medya), görseller `assets/medya/`.
+- Teşekkürler'den önce. Başlık "140 yıllık hikâye, yıl boyunca manşetlerdeydi." Arka planda 4. slayttaki klasik araç videosu (`classic.mp4`) karartılmış oynar. 18 küpür hızlanarak üst üste iner, sonra aynı küpürler 24 hızlı inişle (`RAIN`) üstlerine yağar, kolaj geri çekilip kararır, iki KPI sayarak gelir. Script: `scripts/build_medya.py` (sıra: entegre -> inovasyon -> 2026 -> manifesto -> medya), görseller `assets/medya/`.
 - **KPI değerleri bekleniyor:** `KPIS` içinde None; slaytta XX,X M yazar. "Ekran Eşdeğeri" etiketi kullanıcının yazdığı gibi, "Reklam Eşdeğeri" olabilir, soruldu.
-- "İkon olmak artık yetmiyor!" haberi bilerek konmadı (lüks sedan satışları ve Çin kaybı hakkında olumsuz ifadeler). Küpürler 144 dpi'de, kendi çözünürlüğünden büyük gösterilmez.
+- "Taht savaşları" küpürü kullanıcı isteğiyle çıkarıldı. "İkon olmak artık yetmiyor!" haberi bilerek konmadı (lüks sedan satışları ve Çin kaybı hakkında olumsuz ifadeler). Küpürler 144 dpi'de, kendi çözünürlüğünden büyük gösterilmez.
 
 ### Metin dili (kullanıcı kuralı)
 
