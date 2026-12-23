@@ -38,8 +38,8 @@ Bu not yeni bir sohbette işe kaldığımız yerden devam etmek için yazıldı.
 
 ### 7. slayt: Medya yansımaları (23 Aralık 2026)
 
-- Teşekkürler'den önce. Başlık "140 yıllık hikâye, yıl boyunca manşetlerdeydi." Arka planda 4. slayttaki klasik araç videosu (`classic.mp4`) karartılmış oynar. 18 küpür hızlanarak üst üste iner, sonra aynı küpürler 24 hızlı inişle (`RAIN`) üstlerine yağar, kolaj geri çekilip kararır, iki KPI sayarak gelir. Script: `scripts/build_medya.py` (sıra: entegre -> inovasyon -> 2026 -> manifesto -> medya), görseller `assets/medya/`.
-- **KPI değerleri** kullanıcının ekran görüntüsünden (23 Aralık 2026): Toplam Erişim 26,4 M+ ve Toplam Reklam Eşdeğeri 46,5 M+ TL ("Total Reach", "Total Ad Equivalent"). `KPIS` içinden değişir. Vurgu rengi mercan FF5A36 (kullanıcının görselinden): rakamlar, "manşetlerdeydi." sözcüğü, ışıma ve kalem altı çizgisi (`scripts/vurgu_gorselleri.py`).
+- Teşekkürler'den önce. Başlık "140 yıllık hikâye, yıl boyunca manşetlerdeydi." Arka planda 4. slayttaki klasik araç videosu (`classic.mp4`) karartılmış oynar. 18 küpür hızlanarak üst üste iner, sonra aynı küpürler 24 hızlı inişle (`RAIN`) üstlerine yağar, kolaj solda toplanır, iki KPI sağda sayarak gelir. Script: `scripts/build_medya.py` (sıra: entegre -> inovasyon -> 2026 -> manifesto -> medya), görseller `assets/medya/`.
+- **KPI değerleri** kullanıcının ekran görüntüsünden (23 Aralık 2026): Toplam Erişim 26,4 M+ ve Toplam Reklam Eşdeğeri 46,5 M+ TL ("Total Reach", "Total Ad Equivalent"). `KPIS` içinden değişir. Renkli vurgu (mercan, gümüş, bakır) denendi, beğenilmedi; koyu zemin de istenmedi. Son hâl: küpürler solda renkli yığına toplanır, zemin kapaktaki gibi aydınlık gri stüdyoya döner, rakamlar sağda beyaz. Küpürlerin slayttaki gerçek konumu yığındaki yeridir; kolaj konumu animasyonla verilir (`path`).
 - "Taht savaşları" küpürü kullanıcı isteğiyle çıkarıldı. "İkon olmak artık yetmiyor!" haberi bilerek konmadı (lüks sedan satışları ve Çin kaybı hakkında olumsuz ifadeler). Küpürler 144 dpi'de, kendi çözünürlüğünden büyük gösterilmez.
 
 ### Metin dili (kullanıcı kuralı)

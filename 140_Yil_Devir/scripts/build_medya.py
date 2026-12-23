@@ -1,5 +1,5 @@
 """Teşekkür slaytından önce 'Medya Yansımaları' slaytını ekler. Kullanım: python build_medya.py kaynak.pptx cikti.pptx
-Akış: başlık -> küpürler giderek hızlanan ritimle üst üste iner -> kolaj geri çekilip kararır -> iki KPI sayarak gelir.
+Akış: başlık -> küpürler giderek hızlanan ritimle üst üste iner -> kolaj solda yığına toplanır, zemin aydınlık stüdyoya döner -> sağda iki KPI sayarak gelir.
 KPI değerleri KPIS içindedir; değer None ise slaytta XX,X görünür."""
 import sys, os, math
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
@@ -13,7 +13,8 @@ from build_inovasyon import TL, IMG, out3
 AS = os.path.join(HERE, '..', 'assets', 'medya')
 DECK = os.path.join(HERE, '..', 'assets', 'deck')
 INK, BODY = RGBColor(0x0B, 0x0D, 0x10), RGBColor(0xD0, 0xD1, 0xD3)
-ACCENT, WHITE = RGBColor(0xFF, 0x5A, 0x36), RGBColor(0xF4, 0xF3, 0xF0)      # vurgu: mercan
+WHITE = RGBColor(0xFF, 0xFF, 0xFF)
+PILE, PX, PY, PS = (3.5, 3.75), .33, .55, .74      # solda toplanan yığın: merkez, konum sıkışması, küpür ölçeği
 # etiket, değer, ondalık, birim
 KPIS = [('TOPLAM ERİŞİM', 26.4, 1, 'M+'), ('TOPLAM REKLAM EŞDEĞERİ', 46.5, 1, 'M+ TL')]
 DPI = 144                               # 1920 px ekranda küpür kendi çözünürlüğünden büyük gösterilmez
@@ -39,6 +40,26 @@ RAIN = [
     ('gelecege-yolculuk', 11.4, 5.1, 6), ('bir-yildizin-yolculugu', 8.9, 4.4, -5), ('icadin-140-yili', 4.5, 4.9, -7), ('gorkemli-lansman', 6.6, 3.7, -3),
 ]
 RG0, RG1, RFLY = 150, 65, 300                     # yağmurun aralığı (baş, son) ve uçuş süresi
+
+
+def path(tl, spid, start, fly, gather, gdur, fade, off, dx, dy):
+    """Tek efektte üç evre: uçarak gelir, kolajdaki yerinde durur, yığındaki (slayttaki gerçek) yerine toplanır."""
+    tot = gather - start + gdur
+    io = lambda u: u * u * u * (u * (6 * u - 15) + 10)
+    tm = [fly * k / 12 for k in range(13)] + [gather - start + gdur * k / 16 for k in range(17)]
+    def at(t):
+        if t <= fly:
+            q = 1 - out3(t / fly); return off[0] + dx * q, off[1] + dy * q, (1 + .55 * q) / PS
+        q = 1 - io(min(1, max(0, (t - (gather - start)) / gdur)))
+        return off[0] * q, off[1] * q, 1 + (1 / PS - 1) * q
+    b = tl._set(spid, 'visible') + (f'<p:animEffect transition="in" filter="fade"><p:cBhvr><p:cTn id="{{ID}}" dur="{fade}"/><p:tgtEl>'
+                                    f'<p:spTgt spid="{spid}"/></p:tgtEl></p:cBhvr></p:animEffect>')
+    for ax, i in (('x', 0), ('y', 1), ('w', 2), ('h', 2)):
+        tav = ''.join(f'<p:tav tm="{round(t / tot * 100000)}"><p:val><p:strVal val="#ppt_{ax}'
+                      + (f'{at(t)[i] / (SW if ax == "x" else SH):+.5f}' if i < 2 else f'*{at(t)[2]:.4f}') + '"/></p:val></p:tav>' for t in tm)
+        b += (f'<p:anim calcmode="lin" valueType="num"><p:cBhvr additive="base"><p:cTn id="{{ID}}" dur="{round(tot)}" fill="hold"/><p:tgtEl>'
+              f'<p:spTgt spid="{spid}"/></p:tgtEl><p:attrNameLst><p:attrName>ppt_{ax}</p:attrName></p:attrNameLst></p:cBhvr><p:tavLst>{tav}</p:tavLst></p:anim>')
+    tl._wrap(0, 'entr', 0, start, b, spid, False)
 
 
 def tilt(tl, spid, start, dur, deg):
@@ -70,6 +91,7 @@ def main(src, dst):
     s._element.remove(s._element.find(qn('p:timing')))
     mv.name = 'Arka plan video'
     rect(s, 0, 0, SW, SH, INK, alpha=68, name='Video karartma')
+    studio = pic(s, f'{AS}/studyo.jpg', 0, 0, SW, SH, name='Stüdyo zemini')
     o1 = textbox(s, 1, .5 + PARK, SW - 2, 1.1, [[('140 yıllık hikâye,', {})]], 62, font=SERIF, align='c', anchor='m', name='Açılış 1')
     o2 = textbox(s, 1, 1.45 + PARK, SW - 2, 1.1, [[('yıl boyunca manşetlerdeydi.', {'i': True})]], 62, font=SERIF, align='c', anchor='m', name='Açılış 2')
 
@@ -89,10 +111,11 @@ def main(src, dst):
     shapes, dims = [], []
     for k, (f, cx, cy, a, _, t, _, rain) in enumerate(ALL):
         if k in (5, 11, n):                          # yeni dalga gelirken altta kalanlar koyulaşır, derinlik oluşur
-            dims.append((t, rect(s, 0, 0, SW, SH, INK, alpha=30, name=f'Derinlik {len(dims) + 1}')))
+            dims.append((t, rect(s, 0, PARK, SW, SH, INK, alpha=30, name=f'Derinlik {len(dims) + 1}')))
         W, H = Image.open(f'{AS}/{f}.png').size
-        w, h = W / DPI, H / DPI
-        p = pic(s, f'{AS}/{f}.png', cx - w / 2, cy - h / 2, w, h, name=f'Yağmur {k + 1 - n:02d}' if rain else f'Küpür {k + 1:02d}')
+        w, h = W / DPI * PS, H / DPI * PS
+        fx, fy = PILE[0] + (cx - SW / 2) * PX, PILE[1] + (cy - SH / 2) * PY
+        p = pic(s, f'{AS}/{f}.png', fx - w / 2, fy - h / 2, w, h, name=f'Yağmur {k + 1 - n:02d}' if rain else f'Küpür {k + 1:02d}')
         p._element.nvPicPr.cNvPr.set('descr', 'Basın küpürü: ' + f.replace('-', ' '))
         th = -14 if a > 0 else 14                 # girişteki ek açı
         p.rotation = a + th
@@ -102,27 +125,22 @@ def main(src, dst):
         ef = etree.SubElement(sp, qn('a:effectLst'))
         sh = etree.SubElement(ef, qn('a:outerShdw')); sh.set('blurRad', '63500' if rain else '127000'); sh.set('dist', '38100'); sh.set('dir', '5400000'); sh.set('rotWithShape', '0')
         c = etree.SubElement(sh, qn('a:srgbClr')); c.set('val', '000000'); etree.SubElement(c, qn('a:alpha')).set('val', '55000')
-        shapes.append((p, th))
-    veil = rect(s, 0, 0, SW, SH, INK, alpha=88, name='Kolaj karartma')
+        shapes.append((p, th, (cx - fx, cy - fy)))
 
-    ey = label(s, .55, .55, 8, 'MEDYA YANSIMALARIMIZ', color=BODY, size=10, name='Üst etiket')
-    hd = textbox(s, .55, .8, 12.2, .8, [[('140 yıllık hikâye, ', {}), ('yıl boyunca ', {'i': True}), ('manşetlerdeydi.', {'i': True, 'color': ACCENT})]], 38, font=SERIF, name='Başlık')
-    col = [(SW / 2 - 5.9, 5.6), (SW / 2 + .3, 5.6)]
-    div = rect(s, SW / 2 - .005, 2.9, .01, 2.45, RGBColor(255, 255, 255), alpha=35, name='Ayraç')
-    glows = [pic(s, f'{AS}/vurgu-isima.png', x + w / 2 - 3.6, 1.65, 7.2, 4.0, name=f'Işıma {k + 1}') for k, (x, w) in enumerate(col)]
-    nums, labs, marks = [], [], []
-    for (lb, val, dec, unit), (x, w) in zip(KPIS, col):
+    X, CW = 7.45, 5.3                             # sağ sütun
+    ey = label(s, X, .72, CW, 'MEDYA YANSIMALARIMIZ', color=WHITE, size=10, name='Üst etiket')
+    hd = textbox(s, X, 0.98, SW - X - .1, 1.15, [[('140 yıllık hikâye,', {})], [('yıl boyunca manşetlerdeydi.', {'i': True})]], 29, font=SERIF, color=WHITE, line=.98, name='Başlık')
+    nums, labs, lines = [], [], []
+    for (lb, val, dec, unit), y in zip(KPIS, (2.38, 4.5)):
+        lines.append(rect(s, X, y, CW, .012, WHITE, alpha=55, name=f'Çizgi {lb.title()}'))
         fr = frames(val, dec); seq = []
         for k, v in enumerate(fr):
-            tb = textbox(s, x, 2.6 + (0 if k == len(fr) - 1 else PARK), w, 2.0, [[(v, {'color': ACCENT}), (' ' + unit, {'size': 48, 'color': WHITE})]], 125, font=SERIF, align='c',
+            tb = textbox(s, X, y + .1 + (0 if k == len(fr) - 1 else PARK), SW - X, 1.3, [[(v, {}), (' ' + unit, {'size': 44})]], 102, font=SERIF, color=WHITE,
                          anchor='m', name=f'{lb.title()} {k}')
-            tb.text_frame.word_wrap = False
             seq.append(tb)
         nums.append(seq)
-        mw = 3.3 + .29 * (len(unit) - 2)
-        marks.append(pic(s, f'{AS}/vurgu-cizgi.png', x + (w - mw) / 2, 4.54, mw, .22, name=f'Altı çizili {lb.title()}'))
-        labs.append(textbox(s, x, 4.94, w, .4, [[(lb, {})]], 16, font=SANS_R, color=WHITE, align='c', spacing=300, name=f'Etiket {lb.title()}'))
-    alt = textbox(s, 0, 6.25, SW, .4, [[('Online, dijital ve basılı medya toplamı', {})]], 14, font=SANS, color=BODY, align='c', name='Kapsam')
+        labs.append(textbox(s, X, y + 1.6, CW, .35, [[(lb, {})]], 13, font=SANS_R, color=WHITE, spacing=300, name=f'Etiket {lb.title()}'))
+    alt = textbox(s, X, 6.72, CW, .35, [[('Online, dijital ve basılı medya toplamı', {})]], 13, font=SANS, color=WHITE, name='Kapsam')
 
     # ---------- animasyon
     up = lambda u: -PARK + .22 * (1 - out3(u))
@@ -130,45 +148,37 @@ def main(src, dst):
     tl.fx(o2.shape_id, 1350, 1000, text=True, fade=800, y=up)
     for o in (o1, o2):
         tl.leave(o.shape_id, ts[2], 500, text=True, y=lambda u: -PARK)
-    for (p, th), (_, cx, cy, a, ang, t, fly, rain) in zip(shapes, ALL):
-        r = math.radians(ang); dx, dy = 5.2 * math.cos(r), 4.2 * math.sin(r)
-        tl.fx(p.shape_id, t, fly, fade=80 if rain else 160, x=lambda u, d=dx: d * (1 - out3(u)), y=lambda u, d=dy: d * (1 - out3(u)),
-              w=lambda u: 1 + .55 * (1 - out3(u)))
+    for k, ((p, th, off), (_, cx, cy, a, ang, t, fly, rain)) in enumerate(zip(shapes, ALL)):
+        r = math.radians(ang)
+        path(tl, p.shape_id, t, fly, BACK + 9 * k, 1500, 80 if rain else 160, off, 5.2 * math.cos(r), 4.2 * math.sin(r))
         tilt(tl, p.shape_id, t, fly, -th)
-        # hepsi tek düzlem gibi geri çekilir
-        z = .93
-        tl.move(p.shape_id, BACK, 1900, (SW / 2 - cx) * (1 - z) / SW, (SH / 2 - cy) * (1 - z) / SH, accel=30000, decel=70000)
-        tl.scale(p.shape_id, BACK, 1900, z * 100, accel=30000, decel=70000)
     for t, d in dims:
-        tl.fade_in(d.shape_id, t, 700)
+        tl.fx(d.shape_id, t, 700, fade=700, y=lambda u: -PARK)
+        tl.leave(d.shape_id, BACK, 700, y=lambda u: -PARK)
     tl.play_video(mv.shape_id, VID)
-    tl.fade_in(veil.shape_id, BACK, 1600)
-    K0 = BACK + 1100
+    tl.fade_in(studio.shape_id, BACK, 1300)
+    K0 = BACK + 1350
     tl.fade_in(ey.shape_id, K0, 800, text=True)
     tl.fade_up(hd.shape_id, K0 + 100, 1000, .03, text=True)
-    tl.fade_in(div.shape_id, K0 + 500, 900)
     for i, (seq, lb) in enumerate(zip(nums, labs)):
-        t0, m, D = K0 + 500 + 350 * i, len(seq), 2300
+        t0, m, D = K0 + 450 + 600 * i, len(seq), 2300
         at = [round(t0 + (0 if k == 0 else 350 + (D - 350) * k / (m - 1))) for k in range(m)]
         for k, tb in enumerate(seq):
             pk = 0 if k == m - 1 else PARK
             if k == 0:
                 tl.fx(tb.shape_id, at[0], 500, text=True, fade=500, y=lambda u: -PARK)
             elif k == m - 1:                      # son değer yerine vurarak oturur
-                tl.fx(tb.shape_id, at[k], 520, text=True, y=lambda u: 0, w=lambda u: 1 + .14 * (1 - out3(u)))
+                tl.fx(tb.shape_id, at[k], 520, text=True, y=lambda u: 0, w=lambda u: 1 + .1 * (1 - out3(u)))
             else:
                 tl.fx(tb.shape_id, at[k], 60, text=True, y=lambda u: -PARK)
             if k < m - 1:
                 tl.disappear(tb.shape_id, at[k + 1], text=True)
-        # ışıma sayaçla birlikte büyür, son değerde parlar; kalem değerin altını çizer
-        tl.fade_in(glows[i].shape_id, t0, D)
-        tl.scale(glows[i].shape_id, at[-1], 420, 118, autorev=True)
-        tl.wipe_in(marks[i].shape_id, at[-1] + 120, 550, 'left')
+        tl.wipe_in(lines[i].shape_id, t0 - 150, 900, 'left')
         tl.fade_up(lb.shape_id, t0 + 300, 900, .02, text=True)
-    tl.fade_in(alt.shape_id, K0 + 2600, 900, text=True)
-    end = K0 + 3500
-    finish(s, tl, 'fade', notes=(f'Kendiliğinden akar. {n} küpür giderek hızlanarak üst üste iner, ardından küpürler çok hızlı bir final sekansıyla yeniden yağar (yaklaşık {rs[-1] / 1000 + .3:.0f}. saniyede biter), kolaj geri çekilip '
-                                 f'kararır ve iki toplam değer sayarak gelir (yaklaşık {end / 1000:.0f}. saniyede slayt son hâlindedir).'))
+    tl.fade_in(alt.shape_id, K0 + 3100, 900, text=True)
+    end = K0 + 4000
+    finish(s, tl, 'fade', notes=(f'Kendiliğinden akar. {n} küpür giderek hızlanarak üst üste iner, ardından küpürler çok hızlı bir final sekansıyla yeniden yağar (yaklaşık {rs[-1] / 1000 + .3:.0f}. saniyede biter), kolaj solda bir yığına toplanırken '
+                                 f'zemin aydınlanır ve sağda iki toplam değer sayarak gelir (yaklaşık {end / 1000:.0f}. saniyede slayt son hâlindedir).'))
     prs.save(dst)
     print('inişler', ts, 'geri', BACK, 'KPI', K0, 'son', end)
 
