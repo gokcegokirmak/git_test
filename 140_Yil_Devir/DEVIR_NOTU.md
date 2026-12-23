@@ -42,12 +42,12 @@ Bu not yeni bir sohbette işe kaldığımız yerden devam etmek için yazıldı.
 - Başlıklar kullanıcıdan: 1888 "Tarihteki en uzun…", 1926 "100 yıl önce Mercedes-Benz markası işte böyle doğdu.", 1978 "Tarihte ilk kez…".
 - 4. slaytta alttaki "29 Ocak 1886…" notu silindi. Mesaj: "Bu tarihi yılı, 360 derece kurguladığımız kapsamlı iletişim çalışmalarımızla 1000 paydaşımızla birlikte anlatmayı başardık!"
 
-### 5. slayt: 360° artık tıklamalı (23 Aralık 2026)
+### 5. slayt: 360° bir takvim yılı (23 Aralık 2026, önceki tur notlarının yerine geçer)
 
-- Kullanıcı isteği, önceki otomatik turun yerine geçti: açılışta halka solda + dört grup listesi sağda; 1. tıklamada listeler çekilir, halka ortaya kayar (0°); sonraki her tıklamada bir kalem (16 kalem, toplam 17 tıklama). Halka her tıklamada o kalemin payı kadar döner, sonuncuda 360° olur.
-- Yatay çizgiler grup başlıklarının altında; 2. grubun adı "Marka Deneyimi & Kurumsal Sosyal Sorumluluk" (kullanıcı isteği).
-- SIRADAKİ İŞ: kullanıcı 16 kalemin tarihlerini soruşturuyor; gelince kalemler kronolojik sıraya dizilecek ve halkada adın altına tarih yazılacak.
-- Script: `scripts/build360_entegre.py` (tıklama başına dönüş süresi `TURN`). Yeni şekil kimliği her seferinde en büyük kimlikten hesaplanır; önceden ayrılırsa yazılarla çakışır.
+- Açılış: halka solda + dört grup listesi sağda (çizgiler başlıkların altında; 2. grup "Marka Deneyimi & Kurumsal Sosyal Sorumluluk"). 1. tıklama: listeler çekilir, halka ortaya kayar, ay adları kadran gibi gelir (0°).
+- Sonraki 12 tıklama kronolojik kalemler: halka o tarihe kadar dolar, ad + tarih ortada. 14. tıklama: "Yıl boyunca" (Dijital Kampanya, SEO & SEM, Sektörel Medya, Açıkhava) birlikte, halka 360°.
+- Tarihler kullanıcıdan. BEKLEYEN: MB Müzesi Stuttgart ve Kırmızı Çocuklar Derneği Bağışı'nın ayı (şimdilik "2026", halka ilerlemez); OneWeb / CRM "Eylül 2026" teyidi. Ay gelince `ITEMS` içinde sıraya koyup derece = yılın günü x 360/365 ver.
+- Script: `scripts/build360_entegre.py` (`ITEMS`, `YIL`). Yeni şekil kimliği her seferinde en büyük kimlikten hesaplanır.
 
 ### 6. ve 7. slayt: Neler başardık (23 Aralık 2026)
 
