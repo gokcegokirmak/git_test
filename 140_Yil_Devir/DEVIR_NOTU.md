@@ -36,6 +36,12 @@ Bu not yeni bir sohbette işe kaldığımız yerden devam etmek için yazıldı.
 - "Şimdi sıra 360° iletişimde." çıktı. Manifesto ve Carl Benz sözü kendiliğinden gelir; tıklayınca söz çekilir, "Peki her şey nasıl başladı?" gelir, kolaj 3. slaydın zeminine kararır; sonraki tıklama 1886.
 - Script: `scripts/build_manifesto.py` (sıra: entegre -> inovasyon -> 2026 -> manifesto).
 
+### 6. slayt: Neler başardık (yeniden tasarlandı, 23 Aralık 2026)
+
+- Başlık "140. yılımızı kutlamakla kalmadık, tarihimize yeni sayfalar ekledik." Metin ve KPI'lar kullanıcıdan. **Tıklamasız** (kullanıcı isteği): beş proje sırayla büyük sahnede oynar, sonra beşi bir arada özetlenir (~40 sn). Süreler `HOLD` içinde.
+- Script: `scripts/build_basari.py` (eski 6. slaytı değiştirir). Sıra: entegre -> inovasyon -> 2026 -> manifesto -> basari -> medya. Görseller `assets/basari/`, videolar `assets/deck/tile_*.mp4`.
+- `en_yakit.jpg` yalnızca 500x333 px; büyük sahnede bu yüzden daha küçük gösterilir, büyük dosya gelirse değiştirilmeli.
+
 ### 7. slayt: Medya yansımaları (23 Aralık 2026)
 
 - Teşekkürler'den önce. Başlık "140 yıllık hikâye, yıl boyunca manşetlerdeydi." Arka planda 4. slayttaki klasik araç videosu (`classic.mp4`) karartılmış oynar. 18 küpür hızlanarak üst üste iner, sonra aynı küpürler 24 hızlı inişle (`RAIN`) üstlerine yağar, kolaj solda toplanır, iki KPI sağda sayarak gelir. Script: `scripts/build_medya.py` (sıra: entegre -> inovasyon -> 2026 -> manifesto -> medya), görseller `assets/medya/`.
