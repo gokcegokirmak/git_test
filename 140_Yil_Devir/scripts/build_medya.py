@@ -1,6 +1,6 @@
 """Teşekkür slaytından önce 'Medya Yansımaları' slaytını ekler. Kullanım: python build_medya.py kaynak.pptx cikti.pptx
 Akış: başlık -> küpürler giderek hızlanan ritimle üst üste iner -> kolaj geri çekilip kararır -> iki KPI sayarak gelir.
-KPI değeri gelince KPIS içindeki None yerine sayı yazılır (ör. 125.4); None iken slaytta XX,X görünür."""
+KPI değerleri KPIS içindedir; değer None ise slaytta XX,X görünür."""
 import sys, os, math
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 from PIL import Image
@@ -14,7 +14,7 @@ AS = os.path.join(HERE, '..', 'assets', 'medya')
 DECK = os.path.join(HERE, '..', 'assets', 'deck')
 INK, BODY = RGBColor(0x0B, 0x0D, 0x10), RGBColor(0xD0, 0xD1, 0xD3)
 # etiket, değer, ondalık, birim
-KPIS = [('TOPLAM EKRAN EŞDEĞERİ', None, 1, 'M'), ('TOPLAM ERİŞİM', None, 1, 'M')]
+KPIS = [('TOPLAM ERİŞİM', 26.4, 1, 'M+'), ('TOPLAM REKLAM EŞDEĞERİ', 46.5, 1, 'M+ TL')]
 DPI = 144                               # 1920 px ekranda küpür kendi çözünürlüğünden büyük gösterilmez
 PARK, VID = 8.0, 13933                  # VID: videonun süresi (ms)
 # dosya, merkez x, y, son açı, geldiği yön (derece; 0 sağ, 90 aşağı) — sıra = iniş sırası (son inen en üstte)
