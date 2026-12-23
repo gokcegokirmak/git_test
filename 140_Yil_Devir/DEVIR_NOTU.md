@@ -56,6 +56,7 @@ Bu not yeni bir sohbette işe kaldığımız yerden devam etmek için yazıldı.
 - **6. slayt tıklamalı** (kullanıcı isteği): her tıklamada bir proje büyük sahnede (5 tıklama). Projeler üst üste durur, 01 en üstte; öndeki çözülünce sıradaki görünür.
 - **7. slayt tek sayfa**: beş proje aynı anda çıkar ve oynar, tıklama yok. Önceki küçük kartlı özet beğenilmedi, kaldırıldı.
 - Düz gri fon istenmedi: 6'da her projenin arkasında filmlerden net, karartılmış bir sahne; 7'de bu sahnelerin aktığı `fon.mp4` (30 sn döngü). Üretim: `scripts/basari_medya.py`; sahne saniyeleri `SRC` içinde.
+- 7. slaytın fonu kullanıcı isteğiyle 8. slaytın klasik araç videosuna çevrildi (deneme); önceki manzara fonu `assets/basari/fon.mp4` duruyor.
 - Script: `scripts/build_basari.py` (eski 6. slaytı iki slaytla değiştirir). Sıra: entegre -> inovasyon -> 2026 -> manifesto -> basari -> medya.
 - `en_yakit.jpg` yalnızca 500x333 px; büyük sahnede bu yüzden daha küçük gösterilir, büyük dosya gelirse değiştirilmeli.
 
