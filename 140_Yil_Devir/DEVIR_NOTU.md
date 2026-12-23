@@ -60,6 +60,8 @@ Bu not yeni bir sohbette işe kaldığımız yerden devam etmek için yazıldı.
 
 ### 8. slayt: Medya yansımaları (23 Aralık 2026)
 
+- 23 Aralık 2026: 13 sosyal medya ekran görüntüsü (`kaynaklar/dijital`, hazırlama: `scripts/dijital_hazirla.py`) gazete küpürlerinin arasına karışık serpildi (`DIJITAL`, `DIJITAL_RAIN`); küpürlerin yeri, sırası, başlık ve KPI'lar aynı. Görüntüler 165-240 px geniş, büyütülmemeli.
+
 - Teşekkürler'den önce. Başlık "140 yıllık hikâye, yıl boyunca manşetlerdeydi." Arka planda 4. slayttaki klasik araç videosu (`classic.mp4`) karartılmış oynar. 18 küpür hızlanarak üst üste iner, sonra aynı küpürler 24 hızlı inişle (`RAIN`) üstlerine yağar, kolaj solda toplanır, iki KPI sağda sayarak gelir. Script: `scripts/build_medya.py` (sıra: entegre -> inovasyon -> 2026 -> manifesto -> medya), görseller `assets/medya/`.
 - **KPI değerleri** kullanıcının ekran görüntüsünden (23 Aralık 2026): Toplam Erişim 26,4 M+ ve Toplam Reklam Eşdeğeri 46,5 M+ TL ("Total Reach", "Total Ad Equivalent"). `KPIS` içinden değişir. Renkli vurgu (mercan, gümüş, bakır) denendi, beğenilmedi; koyu zemin de istenmedi. Son hâl: küpürler solda renkli yığına toplanır, zemin kapaktaki gibi aydınlık gri stüdyoya döner, rakamlar sağda beyaz. Küpürlerin slayttaki gerçek konumu yığındaki yeridir; kolaj konumu animasyonla verilir (`path`).
 - "Taht savaşları" küpürü kullanıcı isteğiyle çıkarıldı. "İkon olmak artık yetmiyor!" haberi bilerek konmadı (lüks sedan satışları ve Çin kaybı hakkında olumsuz ifadeler). Küpürler 144 dpi'de, kendi çözünürlüğünden büyük gösterilmez.

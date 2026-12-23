@@ -29,6 +29,33 @@ CLIPS = [
     ('gelecege-yolculuk', 10.6, 4.5, -6, 0), ('elektrikli-dogu-ekspresi', 2.7, 4.7, -7, 180),
     ('bir-yildizin-yolculugu', 8.9, 3.2, 5, 315), ('icadin-140-yili', 11.9, 5.85, -5, 30), ('gorkemli-lansman', 4.6, 3.1, -4, 225), ('trende-bir-gece', 6.75, 3.9, 3, 90),
 ]
+# sosyal medya ekran görüntüleri (assets/medya/dijital, scripts/dijital_hazirla.py): gazete küpürlerinin ARASINA serpilir
+# ilk sayı: CLIPS içinde kaçıncı küpürden sonra ineceği
+DIJITAL = [
+    (1, 'motor1turkiye', 3.4, 3.4, 6, 180), (2, 'fastandbold-patent', 12.2, 4.9, 7, 20), (4, 'emreozpeynirci-yildizlar', 8.4, 5.3, -5, 90),
+    (5, 'mahmuthayirlioglu', 3.0, 5.6, -7, 140), (6, 'otomobil', 8.6, 1.5, 6, 290), (8, 'hakanchelik', 5.6, 4.6, 5, 100),
+    (9, 'ozlemgusar', 11.5, 2.6, -6, 340), (10, 'taylanozgurdil', 1.1, 3.9, 5, 190), (12, 'emreozpeynirci-porsche', 4.7, 1.7, -6, 250),
+    (13, 'dogankabak', 9.3, 5.9, 6, 70), (14, 'w111-heckflosse', 7.4, 2.0, -5, 280), (15, 'maybach-320b', 1.6, 6.0, 7, 160),
+    (16, 'fastandbold-s-serisi', 10.6, 3.6, -6, 0),
+]
+DIJITAL_RAIN = [
+    (1, 'hakanchelik', 9.0, 3.2, 6), (2, 'taylanozgurdil', 3.6, 5.7, -6), (4, 'w111-heckflosse', 12.4, 5.2, 8), (6, 'emreozpeynirci-porsche', 6.4, 2.6, -5),
+    (8, 'maybach-320b', 11.8, 1.6, 6), (10, 'fastandbold-s-serisi', 5.7, 5.6, 5), (12, 'ozlemgusar', 1.2, 5.6, 7), (14, 'otomobil', 7.5, 4.9, -7),
+    (16, 'motor1turkiye', 10.3, 2.3, 5), (18, 'dogankabak', 6.0, 2.2, 5),
+    # son üçü finaldeki yığının kenarlarında üstte kalır
+    (21, 'mahmuthayirlioglu', 12.3, 1.9, 6), (22, 'emreozpeynirci-yildizlar', 1.2, 5.3, -6), (23, 'fastandbold-patent', 12.2, 5.7, 7),
+]
+DDPI = 2 * 135                          # görseller 2 kat büyütülmüş hazırlanır
+
+
+def serpistir(ana, ek):
+    out = []
+    for k, c in enumerate(ana, 1):
+        out.append(c); out += [('dijital/' + e[1], *e[2:]) for e in ek if e[0] == k]
+    assert len(out) == len(ana) + len(ek)
+    return out
+
+
 START, GAP0, GAP1, FLY = 2500, 620, 170, 620      # ilk iniş, aralık baştan sona hızlanır, uçuş süresi
 # final yağmuru: aynı küpürler ilk kolajın üstüne makineli tüfek hızında yeniden iner
 RAIN = [
@@ -83,7 +110,8 @@ def main(src, dst):
     s = prs.slides.add_slide(prs.slides[1].slide_layout)
     lst = prs.slides._sldIdLst
     el = lst[-1]; lst.remove(el); lst.insert(len(lst) - 1, el)      # Teşekkürler'den hemen önce
-    tl, n = TL(), len(CLIPS)
+    clips, rainy = serpistir(CLIPS, DIJITAL), serpistir(RAIN, DIJITAL_RAIN)
+    tl, n = TL(), len(clips)
 
     pic(s, f'{IMG}/zemin.jpg', 0, 0, SW, SH, name='Zemin')
     # arka plan: 4. slayttaki klasik araç videosu, karartılmış
@@ -101,22 +129,23 @@ def main(src, dst):
         ts.append(round(t)); t += GAP0 + (GAP1 - GAP0) * min(1, (k + 1) / (n * .6)) ** .7
     ts[-1] += 260
     rs, t = [], ts[-1] + FLY + 350                # yağmurun iniş zamanları
-    for k in range(len(RAIN)):
+    for k in range(len(rainy)):
         rs.append(round(t)); t += RG0 + (RG1 - RG0) * min(1, k / 10)
     rs[-1] += 160
     BACK = rs[-1] + RFLY + 750                    # kolajın geri çekilmesi
     # küpür kaydı: dosya, x, y, açı, yön, iniş, uçuş, yağmur mu
-    ALL = [(*c, t, FLY, False) for c, t in zip(CLIPS, ts)]
-    ALL += [(f, x, y, a, (k * 137) % 360, t, RFLY, True) for k, ((f, x, y, a), t) in enumerate(zip(RAIN, rs))]
+    ALL = [(*c, t, FLY, False) for c, t in zip(clips, ts)]
+    ALL += [(f, x, y, a, (k * 137) % 360, t, RFLY, True) for k, ((f, x, y, a), t) in enumerate(zip(rainy, rs))]
     shapes, dims = [], []
     for k, (f, cx, cy, a, _, t, _, rain) in enumerate(ALL):
-        if k in (5, 11, n):                          # yeni dalga gelirken altta kalanlar koyulaşır, derinlik oluşur
+        if k in (9, 19, n):                          # yeni dalga gelirken altta kalanlar koyulaşır, derinlik oluşur
             dims.append((t, rect(s, 0, PARK, SW, SH, INK, alpha=30, name=f'Derinlik {len(dims) + 1}')))
         W, H = Image.open(f'{AS}/{f}.png').size
-        w, h = W / DPI * PS, H / DPI * PS
+        dj = f.startswith('dijital/'); dpi = DDPI if dj else DPI
+        w, h = W / dpi * PS, H / dpi * PS
         fx, fy = PILE[0] + (cx - SW / 2) * PX, PILE[1] + (cy - SH / 2) * PY
         p = pic(s, f'{AS}/{f}.png', fx - w / 2, fy - h / 2, w, h, name=f'Yağmur {k + 1 - n:02d}' if rain else f'Küpür {k + 1:02d}')
-        p._element.nvPicPr.cNvPr.set('descr', 'Basın küpürü: ' + f.replace('-', ' '))
+        p._element.nvPicPr.cNvPr.set('descr', ('Sosyal medya paylaşımı: ' + f[8:] if dj else 'Basın küpürü: ' + f).replace('-', ' '))
         th = -14 if a > 0 else 14                 # girişteki ek açı
         p.rotation = a + th
         sp = p._element.spPr
@@ -177,7 +206,7 @@ def main(src, dst):
         tl.fade_up(lb.shape_id, t0 + 300, 900, .02, text=True)
     tl.fade_in(alt.shape_id, K0 + 3100, 900, text=True)
     end = K0 + 4000
-    finish(s, tl, 'fade', notes=(f'Kendiliğinden akar. {n} küpür giderek hızlanarak üst üste iner, ardından küpürler çok hızlı bir final sekansıyla yeniden yağar (yaklaşık {rs[-1] / 1000 + .3:.0f}. saniyede biter), kolaj solda bir yığına toplanırken '
+    finish(s, tl, 'fade', notes=(f'Kendiliğinden akar. {len(CLIPS)} gazete küpürü ve {len(DIJITAL)} sosyal medya paylaşımı karışık sırayla, giderek hızlanarak üst üste iner, ardından küpürler çok hızlı bir final sekansıyla yeniden yağar (yaklaşık {rs[-1] / 1000 + .3:.0f}. saniyede biter), kolaj solda bir yığına toplanırken '
                                  f'zemin aydınlanır ve sağda iki toplam değer sayarak gelir (yaklaşık {end / 1000:.0f}. saniyede slayt son hâlindedir).'))
     prs.save(dst)
     print('inişler', ts, 'geri', BACK, 'KPI', K0, 'son', end)
