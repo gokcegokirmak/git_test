@@ -44,6 +44,8 @@ GROUPS = [
      ('İç İletişim', 'iciletisim.jpg', (2.9, 1.95, 1.45, 1.07), .5)],
 ]
 CIKAN = ('Müşteri & Acente Etkinlikleri', 'Sanat İş Birliği')     # kullanıcı isteğiyle turdan ve son listeden çıktı
+SEQ = [('Connector 34', 'TextBox 35'), ('Connector 40', 'TextBox 41'), ('Connector 46', 'TextBox 47'),
+       ('Connector 52', 'TextBox 53')]          # (çizgi, numara)
 N = sum(map(len, GROUPS))
 clamp = lambda v: max(0.0, min(1.0, v))
 
@@ -90,6 +92,17 @@ def main(src, dst):
                     q._p.getparent().remove(q._p); n += 1
     assert n == len(CIKAN), n
 
+    # grup başlıkları: çizgi başlığın ALTINDA, listenin üstünde; 2. grubun adı değişti (kullanıcı isteği)
+    ln = [t for t in by['Grup 02']._element.iter(qn('a:t'))]
+    assert ''.join(t.text for t in ln) == 'Marka Deneyimi& İş Birlikleri', [t.text for t in ln]
+    ln[0].text, ln[1].text = 'Marka Deneyimi &', 'Kurumsal Sosyal Sorumluluk'
+    by['Grup 02'].width = I(3.3)                  # uzun satır yedek yazı tipinde de bölünmesin
+    by['Grup 02'].text_frame.word_wrap = False
+    for g, (rule, num) in enumerate(SEQ):
+        head = by[f'Grup 0{g + 1}']
+        by[num].top -= I(.17); head.top -= I(.17)
+        by[rule].top = by[f'Grup listesi 0{g + 1}'].top - I(.09)
+
     # --- akan duvar: mevcut hareket aynen
     rows = {}
     for sh in s.shapes:
@@ -130,18 +143,16 @@ def main(src, dst):
     for g in range(4):                                       # dört yay tek çizgi gibi dolanır
         tl.effect(by[f'Grup yayı 0{g + 1}'].shape_id, 700, 2000, filt='wheel(1)', fdur=2000)
         tl.fade_in(by[f'Grup no 0{g + 1}'].shape_id, 800 + 500 * g, 500, text=True)
-    seq = [('Connector 34', 'TextBox 35'), ('Connector 40', 'TextBox 41'), ('Connector 46', 'TextBox 47'),
-           ('Connector 52', 'TextBox 53')]
-    for g, (rule, num) in enumerate(seq):
+    for g, (rule, num) in enumerate(SEQ):
         d = 1100 + g * 350
-        tl.wipe_in(by[rule].shape_id, d, 700, 'left')
-        tl.fade_in(by[num].shape_id, d + 100, 600, text=True)
-        tl.fade_up(by[f'Grup 0{g + 1}'].shape_id, d + 150, 800, .02, text=True)
-        tl.fade_up(by[f'Grup listesi 0{g + 1}'].shape_id, d + 300, 900, .02, text=True)
+        tl.wipe_in(by[rule].shape_id, d + 250, 700, 'left')
+        tl.fade_in(by[num].shape_id, d, 600, text=True)
+        tl.fade_up(by[f'Grup 0{g + 1}'].shape_id, d + 50, 800, .02, text=True)
+        tl.fade_up(by[f'Grup listesi 0{g + 1}'].shape_id, d + 400, 900, .02, text=True)
 
     # ========== 1. tıklama: listeler çekilir, halka ortaya kayar
     tl.click()
-    for g, (rule, num) in enumerate(seq):
+    for g, (rule, num) in enumerate(SEQ):
         tl.fade_out(by[rule].shape_id, 60 * g, 350)
         for q in (num, f'Grup 0{g + 1}', f'Grup listesi 0{g + 1}'):
             tl.fade_out(by[q].shape_id, 60 * g, 350, text=True)
