@@ -1,9 +1,8 @@
-"""6. slayt 'Neler başardık': eskisinin yerine geçer. Kullanım: python build_basari.py kaynak.pptx cikti.pptx
-Tıklamasız akış: başlık -> beş proje sırayla büyük sahnede (video, açıklama, sayan rakamlar) -> beşi bir arada özet.
-Sahne nesneleri yerlerinde durur; düzenleme görünümünde özet zemininin altında kalırlar."""
+"""'Neler başardık' slaytları (eski 6. slaytın yerine iki slayt). Kullanım: python build_basari.py kaynak.pptx cikti.pptx
+6: her tıklamada bir proje büyük sahnede. 7: beş proje tek sayfada, hepsi aynı anda çıkar ve oynar.
+Fonlar ve kare videolar basari_medya.py ile üretilir."""
 import sys, os
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
-import numpy as np
 from PIL import Image
 from lxml import etree
 from pptx import Presentation
@@ -31,23 +30,12 @@ ITEMS = [
      'En Yakıt iş birliğimizle 140. yılımıza özel şarj avantajını müşterilerimizle buluşturduk.',
      'en_yakit.jpg', None, [('%', 14, 0, '', 'Şarj indirimi')]),
 ]
-INTRO, HOLD, STEPS = 3600, [6800, 7000, 7600, 6400, 6400], 20      # açılış, projelerin ekranda kalma süresi (ms), sayaç adımı
+STEPS, PARK = 20, 8.0      # sayaç adımı; ara kareler slaydın altında bekler
 
 
-def zemin():
-    """Medya slaytındaki stüdyonun geniş, orta gri hâli (beyaz yazı her yerde okunur)."""
-    w, h = 1920, 1080
-    y, x = np.mgrid[0:1:h * 1j, 0:1:w * 1j]
-    sm = lambda t: np.clip(t, 0, 1) ** 2 * (3 - 2 * np.clip(t, 0, 1))
-    L = 74 + 38 * np.exp(-(((x - .42) / .42) ** 2 + ((y - .5) / .5) ** 2))
-    L *= (1 - .22 * sm((.16 - y) / .16)) * (1 - .22 * sm((y - .82) / .18))
-    L += np.random.default_rng(140).normal(0, 1.1, (h, w))
-    Image.fromarray(np.clip(np.dstack([L * .955, L * .995, L * 1.04]), 0, 255).astype(np.uint8)).save(f'{AS}/zemin.jpg', quality=95)
-
-
-def media(prs, s, f, dur, x, y, w, h, name):
+def media(prs, s, f, dur, x, y, w, h, name, vdir=DECK):
     if dur:
-        m = s.shapes.add_movie(f'{DECK}/{f}.mp4', I(x), I(y), I(w), I(h), poster_frame_image=f'{DECK}/{f}_poster.jpg', mime_type='video/mp4')
+        m = s.shapes.add_movie(f'{vdir}/{f}.mp4', I(x), I(y), I(w), I(h), poster_frame_image=f'{vdir}/{f}_poster.jpg', mime_type='video/mp4')
         t = s._element.find(qn('p:timing'))
         if t is not None:
             s._element.remove(t)
@@ -76,119 +64,142 @@ def kpi_frames(k):
     return [pre + f'{v * (1 - (1 - j / STEPS) ** 3):.{dec}f}'.replace('.', ',') for j in range(STEPS + 1)]
 
 
-def main(src, dst):
-    zemin()
-    prs = Presentation(src)
-    lst = prs.slides._sldIdLst
-    old = next(i for i, q in enumerate(prs.slides) if any(z.has_text_frame and z.text_frame.text == 'Neler mi başardık?' for z in q.shapes))
-    s = prs.slides.add_slide(prs.slides[old].slide_layout)
-    new = lst[-1]; lst.remove(new); lst.insert(old, new)
-    gone = lst[old + 1]; prs.part.drop_rel(gone.get(qn('r:id'))); lst.remove(gone)
-    tl, n = TL(), len(ITEMS)
+def count(tl, seq, t0, dur=1500):
+    """Ara kareler aşağıdan yerine alınır, son kare gerçek konumundadır."""
+    c = len(seq); at = [round(t0 + dur * q / max(1, c - 1)) for q in range(c)]
+    for q, tb in enumerate(seq):
+        last = q == c - 1
+        if last:
+            tl.fx(tb.shape_id, at[q], 450, text=True, fade=400 if c == 1 else 0, y=lambda u: 0, w=lambda u: 1 + .08 * (1 - out3(u)))
+        else:
+            tl.fx(tb.shape_id, at[q], 40, text=True, y=lambda u: -PARK)
+            tl.disappear(tb.shape_id, at[q + 1], text=True)
 
-    # ---------- sahne
-    pic(s, f'{AS}/zemin.jpg', 0, 0, SW, SH, name='Zemin')
-    intro = [textbox(s, .7, 2.65 + .95 * k, SW - 1.4, .95, [[(t, {'i': k == 1})]], 50, font=SERIF, color=WHITE, align='c', anchor='m', name=f'Açılış {k + 1}')
-             for k, t in enumerate(TITLE)]
+
+def drift(tl, spid, at):
+    """Fon ağır ağır yaklaşır, uzaklaşır."""
+    tl.scale(spid, at, 14000, 112, loop=True, autorev=True)
+
+
+side = lambda u: .3 * (1 - out3(u))
+rise = lambda u: .16 * (1 - out3(u))
+
+
+def sahneler(prs, s):
+    """Tıklamalı slayt: her tıklamada bir proje. Projeler üst üste durur (01 en üstte); öndeki çözülünce sıradaki görünür."""
+    tl, n = TL(), len(ITEMS)
     MX, MY, MW, MH, X, CW = .7, 1.5, 6.6, 3.7125, 7.85, 4.85
     SEG = (SW - 1.4 - .25 * (n - 1)) / n
-    nav, scene = [], []
-    for i, it in enumerate(ITEMS):                           # alttaki bölüm çizgileri: "sayfalar"
-        x = MX + i * (SEG + .25)
-        nm = it[0].replace(' 140th Year Edition', '')
-        nav.append((rect(s, x, 6.3, SEG, .012, WHITE, alpha=35, name=f'Bölüm çizgisi {i + 1}'),
-                    textbox(s, x, 6.42, SEG, .3, [[(f'0{i + 1}  {nm}', {'alpha': 55})]], 11, font=SANS_R, color=WHITE, name=f'Bölüm {i + 1}'),
-                    rect(s, x, 6.29, SEG, .03, WHITE, name=f'Bölüm ilerleme {i + 1}'),
-                    textbox(s, x, 6.42, SEG, .3, [[(f'0{i + 1}  {nm}', {})]], 11, font=SANS_R, color=WHITE, name=f'Bölüm etkin {i + 1}')))
-    for i, (nm, hd, ds, f, dur, kp) in enumerate(ITEMS):
+    scene = [None] * n
+    for i in reversed(range(n)):
+        nm, hd, ds, f, dur, kp = ITEMS[i]
+        bg = pic(s, f'{AS}/fon_{i + 1}.jpg', 0, 0, SW, SH, name=f'Fon {i + 1}')
         w = 5.4 if f == 'en_yakit.jpg' else MW               # küçük kaynak: büyütüp bulanıklaştırma
         h = w * 333 / 500 if f == 'en_yakit.jpg' else MH
         m = media(prs, s, f, dur, MX + (MW - w) / 2, MY + (MH - h) / 2, w, h, f'Sahne medya {i + 1}')
-        tx = [textbox(s, X, 1.5, CW, .3, [[(f'0{i + 1}', {'alpha': 70}), ('   ' + nm, {})]], 13, font=SANS_R, color=WHITE, name=f'Sahne ad {i + 1}'),
+        tx = [textbox(s, X, 1.5, CW, .3, [[(f'0{i + 1}', {'alpha': 75}), ('   ' + nm, {})]], 13, font=SANS_R, color=WHITE, name=f'Sahne ad {i + 1}'),
               textbox(s, X, 1.86, CW, 1.05, [[(hd, {'i': True})]], 30, font=SERIF, color=WHITE, line=.95, name=f'Sahne başlık {i + 1}'),
               textbox(s, X, 3.0, CW, 1.05, [[(ds, {})]], 15, font=SANS, color=WHITE, line=1.08, name=f'Sahne açıklama {i + 1}')]
-        ln = rect(s, X, 4.02, CW, .012, WHITE, alpha=55, name=f'Sahne çizgi {i + 1}')
+        ln = rect(s, X, 4.02, CW, .012, WHITE, alpha=60, name=f'Sahne çizgi {i + 1}')
         ks, kw = [], CW / max(2, len(kp))
         for j, k in enumerate(kp):
             big, sm = (38, 20) if len(kp) == 3 else (50, 26) if len(kp) == 2 else (54, 26)
-            seq = [textbox(s, X + j * kw, 4.2, kw + (0 if j < len(kp) - 1 else .4), .8, [[(v, {}), (' ' + k[3] if k[3] else '', {'size': sm})]], big, font=SERIF, color=WHITE,
-                           anchor='b', name=f'Sahne KPI {i + 1}.{j + 1} {q}') for q, v in enumerate(kpi_frames(k))]
+            fr = kpi_frames(k)
+            seq = [textbox(s, X + j * kw, 4.2 + (0 if q == len(fr) - 1 else PARK), kw + (0 if j < len(kp) - 1 else .4), .8,
+                           [[(v, {}), (' ' + k[3] if k[3] else '', {'size': sm})]], big, font=SERIF, color=WHITE, anchor='b', name=f'Sahne KPI {i + 1}.{j + 1} {q}') for q, v in enumerate(fr)]
             ks.append((seq, textbox(s, X + j * kw, 5.06, kw, .3, [[(k[4], {})]], 12, font=SANS_R, color=WHITE, name=f'Sahne KPI etiket {i + 1}.{j + 1}')))
-        scene.append((m, tx, ln, ks))
+        scene[i] = (bg, m, tx, ln, ks)
+    nav = []
+    for i, it in enumerate(ITEMS):
+        x = MX + i * (SEG + .25); nm = it[0].replace(' 140th Year Edition', '')
+        nav.append((rect(s, x, 6.3, SEG, .012, WHITE, alpha=40, name=f'Bölüm çizgisi {i + 1}'),
+                    textbox(s, x, 6.42, SEG, .3, [[(f'0{i + 1}  {nm}', {'alpha': 65})]], 11, font=SANS_R, color=WHITE, name=f'Bölüm {i + 1}'),
+                    rect(s, x, 6.285, SEG, .035, WHITE, name=f'Bölüm etkin çizgi {i + 1}'),
+                    textbox(s, x, 6.42, SEG, .3, [[(f'0{i + 1}  {nm}', {})]], 11, font=SANS_R, color=WHITE, name=f'Bölüm etkin {i + 1}')))
+    intro = [textbox(s, .7, 2.65 + .95 * k + PARK, SW - 1.4, .95, [[(t, {'i': k == 1})]], 50, font=SERIF, color=WHITE, align='c', anchor='m', name=f'Açılış {k + 1}')
+             for k, t in enumerate(TITLE)]
 
-    # ---------- özet (slaytın durağan hâli)
-    gz = pic(s, f'{AS}/zemin.jpg', 0, 0, SW, SH, name='Özet zemini')
-    ot = textbox(s, .55, .5, SW - 1.1, 1.1, [[(TITLE[0], {})], [(TITLE[1], {'i': True})]], 32, font=SERIF, color=WHITE, line=.95, name='Başlık')
-    CWD, GAP = 2.25, (SW - 1.1 - 5 * 2.25) / 4
-    cols = []
-    for i, (nm, hd, ds, f, dur, kp) in enumerate(ITEMS):
-        x = .55 + i * (CWD + GAP)
-        m = media(prs, s, f, dur, x, 1.95, CWD, CWD * 9 / 16, f'Görsel {i + 1}: {nm}')
-        a = [textbox(s, x, 3.4, CWD, .5, [[(f'0{i + 1}  ', {'alpha': 70}), (nm.split(' 140th')[0], {})]] + ([[('140th' + nm.split(' 140th')[1], {})]] if ' 140th' in nm else []), 11.5, font=SANS_R, color=WHITE, name=f'Proje {i + 1}'),
-             textbox(s, x, 3.86, CWD, .6, [[(hd, {'i': True})]], 16, font=SERIF, color=WHITE, line=.95, name=f'Proje başlık {i + 1}'),
-             textbox(s, x, 4.68, CWD, 1.0, [[(ds, {})]], 10.5, font=SANS, color=SOFT, line=1.05, name=f'Proje açıklama {i + 1}')]
-        ln = rect(s, x, 5.72, CWD, .012, WHITE, alpha=55, name=f'Çizgi {i + 1}')
-        for j, k in enumerate(kp):
-            a.append(textbox(s, x, 5.82 + .42 * j, 1.45, .4, [[(kpi_frames(k)[-1], {}), (' ' + k[3] if k[3] else '', {'size': 14})]], 25, font=SERIF, color=WHITE, anchor='m', name=f'KPI {i + 1}.{j + 1}'))
-            a.append(textbox(s, x + 1.05, 5.82 + .42 * j, CWD - 1.05, .4, [[(k[4], {})]], 10, font=SANS_R, color=SOFT, align='r', anchor='m', name=f'KPI etiket {i + 1}.{j + 1}'))
-        cols.append((m, a, ln))
-
-    # ---------- animasyon
-    side = lambda u: .3 * (1 - out3(u))
-    rise = lambda u: .16 * (1 - out3(u))
+    drift(tl, scene[0][0].shape_id, 0)
     for k, t in enumerate(intro):
-        tl.fx(t.shape_id, 400 + 700 * k, 1000, text=True, fade=800, y=rise)
-        tl.leave(t.shape_id, INTRO - 450, 450, text=True)
-    for k, (b, t, _, _) in enumerate(nav):
-        tl.wipe_in(b.shape_id, INTRO + 60 * k, 600, 'left'); tl.fade_in(t.shape_id, INTRO + 60 * k, 600, text=True)
-    T = INTRO
-    for i, ((m, tx, ln, ks), it) in enumerate(zip(scene, ITEMS)):
-        end = T + HOLD[i]
+        tl.fx(t.shape_id, 400 + 700 * k, 1000, text=True, fade=800, y=lambda u: -PARK + rise(u))
+    for i, it in enumerate(ITEMS):
+        bg, m, tx, ln, ks = scene[i]
+        tl.click()
+        if i == 0:
+            for t in intro:
+                tl.leave(t.shape_id, 0, 400, text=True, y=lambda u: -PARK)
+            for k, (b, t, _, _) in enumerate(nav):
+                tl.wipe_in(b.shape_id, 150 + 60 * k, 600, 'left'); tl.fade_in(t.shape_id, 150 + 60 * k, 600, text=True)
+        else:
+            pb, pm, pt, pl, pk = scene[i - 1]
+            tl.leave(pb.shape_id, 0, 900); tl.leave(pm.shape_id, 0, 500); tl.leave(pl.shape_id, 0, 300)
+            for t in pt + [q for sq, lb in pk for q in (sq[-1], lb)]:
+                tl.leave(t.shape_id, 0, 300, text=True)
+            if ITEMS[i - 1][4]:
+                stop(tl, pm.shape_id, 600)
+            tl.leave(nav[i - 1][2].shape_id, 0, 400); tl.leave(nav[i - 1][3].shape_id, 0, 400, text=True)
+            drift(tl, bg.shape_id, 0)
+        T = 350
         tl.fade_in(m.shape_id, T, 700)
         if it[4]:
             tl.play_video(m.shape_id, it[4], delay=T); tl.video_loop.append(m.shape_id)
+        tl.wipe_in(nav[i][2].shape_id, T, 700, 'left'); tl.fade_in(nav[i][3].shape_id, T, 500, text=True)
         for q, t in enumerate(tx):
-            tl.fx(t.shape_id, T + 200 + 130 * q, 850, text=True, fade=600, x=side)
-        tl.wipe_in(ln.shape_id, T + 650, 700, 'left')
-        tl.wipe_in(nav[i][2].shape_id, T, HOLD[i] - 200, 'left'); tl.fade_in(nav[i][3].shape_id, T, 500, text=True)
-        out = [m.shape_id], [t.shape_id for t in tx]
+            tl.fx(t.shape_id, T + 150 + 130 * q, 850, text=True, fade=600, x=side)
+        tl.wipe_in(ln.shape_id, T + 550, 700, 'left')
         for j, (seq, lb) in enumerate(ks):
-            t0, c = T + 900 + 250 * j, len(seq)
-            tl.fx(lb.shape_id, t0, 700, text=True, fade=600, x=side); out[1].append(lb.shape_id)
-            at = [t0 + round(1500 * q / max(1, c - 1)) for q in range(c)]
-            for q, tb in enumerate(seq):
-                if c == 1:
-                    tl.fx(tb.shape_id, t0, 700, text=True, fade=500, w=lambda u: 1 + .12 * (1 - out3(u)))
-                elif q == 0:
-                    tl.fade_in(tb.shape_id, at[0], 60, text=True)
-                else:
-                    tl.fx(tb.shape_id, at[q], 40, text=True, y=lambda u: 0)
-                if q < c - 1:
-                    tl.disappear(tb.shape_id, at[q + 1], text=True)
-            out[1].append(seq[-1].shape_id)
-        for o in out[1]:
-            tl.leave(o, end - 350, 350, text=True)
-        tl.leave(ln.shape_id, end - 350, 350); tl.leave(m.shape_id, end - 350, 450)
+            tl.fx(lb.shape_id, T + 750 + 200 * j, 700, text=True, fade=600, x=side)
+            count(tl, seq, T + 750 + 200 * j)
+    finish(s, tl, 'fade', notes='Başlık kendiliğinden gelir. Her tıklamada bir proje açılır (5 tıklama), videolar sessiz döner. Altıncı tıklama beş projenin bir arada olduğu slayta geçer.')
+
+
+def tek_sayfa(prs, s):
+    """Beş proje aynı anda çıkar ve oynar; arkada projelerin görüntülerinden hareketli fon."""
+    tl, n = TL(), len(ITEMS)
+    bg = s.shapes.add_movie(f'{AS}/fon.mp4', 0, 0, prs.slide_width, prs.slide_height, poster_frame_image=f'{AS}/fon_poster.jpg', mime_type='video/mp4')
+    s._element.remove(s._element.find(qn('p:timing'))); bg.name = 'Hareketli fon'
+    ot = textbox(s, .55, .42, SW - 1.1, 1.05, [[(TITLE[0], {})], [(TITLE[1], {'i': True})]], 30, font=SERIF, color=WHITE, line=.95, name='Başlık')
+    W, GAP = 2.3, (SW - 1.1 - 5 * 2.3) / 4
+    KARE = ['kare_kamp', 'kare_glc', 'kare_melis', 'kare_c200.jpg', 'kare_en_yakit.jpg']
+    cols = []
+    for i, (nm, hd, ds, _, dur, kp) in enumerate(ITEMS):
+        x = .55 + i * (W + GAP)
+        m = media(prs, s, KARE[i], dur, x, 1.62, W, W, f'Görsel {i + 1}: {nm}', AS)
+        a = [textbox(s, x, 4.04, W, .25, [[(f'0{i + 1}  ', {'alpha': 75}), (nm.replace(' 140th Year Edition', ''), {})]], 11.5, font=SANS_R, color=WHITE, name=f'Proje {i + 1}'),
+             textbox(s, x, 4.32, W, .6, [[(hd, {'i': True})]], 16, font=SERIF, color=WHITE, line=.95, name=f'Proje başlık {i + 1}'),
+             textbox(s, x, 5.08, W, .8, [[(ds, {})]], 10.5, font=SANS, color=WHITE, line=1.0, name=f'Proje açıklama {i + 1}')]
+        ln = rect(s, x, 5.93, W, .012, WHITE, alpha=60, name=f'Çizgi {i + 1}')
+        ks = []
+        for j, k in enumerate(kp):
+            y = 5.97 + .41 * j; fr = kpi_frames(k)
+            ks.append([textbox(s, x, y + (0 if q == len(fr) - 1 else PARK), 1.45, .4, [[(v, {}), (' ' + k[3] if k[3] else '', {'size': 14})]], 25, font=SERIF, color=WHITE, anchor='m',
+                               name=f'KPI {i + 1}.{j + 1} {q}') for q, v in enumerate(fr)])
+            a.append(textbox(s, x + 1.05, y, W - 1.05, .4, [[(k[4], {})]], 10, font=SANS_R, color=WHITE, align='r', anchor='m', name=f'KPI etiket {i + 1}.{j + 1}'))
+        cols.append((m, a, ln, ks))
+    tl.play_video(bg.shape_id, 30000); tl.video_loop.append(bg.shape_id)
+    tl.fx(ot.shape_id, 300, 900, text=True, fade=700, y=rise)
+    for (m, a, ln, ks), it in zip(cols, ITEMS):              # hepsi aynı anda
+        tl.fade_in(m.shape_id, 700, 800)
         if it[4]:
-            stop(tl, m.shape_id, end + 120)
-        if i < n - 1:
-            tl.leave(nav[i][3].shape_id, end - 200, 350, text=True)
-        T = end
-    tl.fade_in(gz.shape_id, T, 700)
-    tl.fx(ot.shape_id, T + 350, 900, text=True, fade=700, y=rise)
-    for i, ((m, a, ln), it) in enumerate(zip(cols, ITEMS)):
-        t = T + 650 + 170 * i
-        tl.fade_in(m.shape_id, t, 700)
-        if it[4]:
-            tl.play_video(m.shape_id, it[4], delay=t); tl.video_loop.append(m.shape_id)
-        tl.wipe_in(ln.shape_id, t + 350, 600, 'left')
+            tl.play_video(m.shape_id, it[4], delay=700); tl.video_loop.append(m.shape_id)
         for q, b in enumerate(a):
-            tl.fx(b.shape_id, t + 120 + 50 * q, 800, text=True, fade=600, y=rise)
-    end = T + 650 + 170 * n + 1200
-    finish(s, tl, 'fade', notes=(f'Kendiliğinden akar, tıklama gerekmez. Başlıktan sonra beş proje sırayla büyük sahnede oynar (her biri 6-8 saniye), '
-                                 f'ardından beşi bir arada özetlenir (yaklaşık {end / 1000:.0f}. saniye). Videolar sessiz döner.'))
+            tl.fx(b.shape_id, 950 + 80 * min(q, 3), 900, text=True, fade=700, y=rise)
+        tl.wipe_in(ln.shape_id, 1200, 800, 'left')
+        for seq in ks:
+            count(tl, seq, 1300, 1900)
+    finish(s, tl, 'fade', notes='Tıklama gerekmez: beş proje aynı anda çıkar, videolar ve fon sessiz döner, rakamlar birlikte sayar.')
+
+
+def main(src, dst):
+    prs = Presentation(src)
+    lst = prs.slides._sldIdLst
+    old = next(i for i, q in enumerate(prs.slides) if any(z.has_text_frame and z.text_frame.text == 'Neler mi başardık?' for z in q.shapes))
+    lay = prs.slides[old].slide_layout
+    for k, f in enumerate((sahneler, tek_sayfa)):
+        s = prs.slides.add_slide(lay); f(prs, s)
+        new = lst[-1]; lst.remove(new); lst.insert(old + k, new)
+    gone = lst[old + 2]; prs.part.drop_rel(gone.get(qn('r:id'))); lst.remove(gone)
     prs.save(dst)
-    print('özet', T, 'son', end)
 
 
 if __name__ == '__main__':

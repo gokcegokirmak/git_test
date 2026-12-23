@@ -36,13 +36,16 @@ Bu not yeni bir sohbette işe kaldığımız yerden devam etmek için yazıldı.
 - "Şimdi sıra 360° iletişimde." çıktı. Manifesto ve Carl Benz sözü kendiliğinden gelir; tıklayınca söz çekilir, "Peki her şey nasıl başladı?" gelir, kolaj 3. slaydın zeminine kararır; sonraki tıklama 1886.
 - Script: `scripts/build_manifesto.py` (sıra: entegre -> inovasyon -> 2026 -> manifesto).
 
-### 6. slayt: Neler başardık (yeniden tasarlandı, 23 Aralık 2026)
+### 6. ve 7. slayt: Neler başardık (23 Aralık 2026)
 
-- Başlık "140. yılımızı kutlamakla kalmadık, tarihimize yeni sayfalar ekledik." Metin ve KPI'lar kullanıcıdan. **Tıklamasız** (kullanıcı isteği): beş proje sırayla büyük sahnede oynar, sonra beşi bir arada özetlenir (~40 sn). Süreler `HOLD` içinde.
-- Script: `scripts/build_basari.py` (eski 6. slaytı değiştirir). Sıra: entegre -> inovasyon -> 2026 -> manifesto -> basari -> medya. Görseller `assets/basari/`, videolar `assets/deck/tile_*.mp4`.
+- Başlık "140. yılımızı kutlamakla kalmadık, tarihimize yeni sayfalar ekledik." Metin ve KPI'lar kullanıcıdan.
+- **6. slayt tıklamalı** (kullanıcı isteği): her tıklamada bir proje büyük sahnede (5 tıklama). Projeler üst üste durur, 01 en üstte; öndeki çözülünce sıradaki görünür.
+- **7. slayt tek sayfa**: beş proje aynı anda çıkar ve oynar, tıklama yok. Önceki küçük kartlı özet beğenilmedi, kaldırıldı.
+- Düz gri fon istenmedi: 6'da her projenin arkasında filmlerden net, karartılmış bir sahne; 7'de bu sahnelerin aktığı `fon.mp4` (30 sn döngü). Üretim: `scripts/basari_medya.py`; sahne saniyeleri `SRC` içinde.
+- Script: `scripts/build_basari.py` (eski 6. slaytı iki slaytla değiştirir). Sıra: entegre -> inovasyon -> 2026 -> manifesto -> basari -> medya.
 - `en_yakit.jpg` yalnızca 500x333 px; büyük sahnede bu yüzden daha küçük gösterilir, büyük dosya gelirse değiştirilmeli.
 
-### 7. slayt: Medya yansımaları (23 Aralık 2026)
+### 8. slayt: Medya yansımaları (23 Aralık 2026)
 
 - Teşekkürler'den önce. Başlık "140 yıllık hikâye, yıl boyunca manşetlerdeydi." Arka planda 4. slayttaki klasik araç videosu (`classic.mp4`) karartılmış oynar. 18 küpür hızlanarak üst üste iner, sonra aynı küpürler 24 hızlı inişle (`RAIN`) üstlerine yağar, kolaj solda toplanır, iki KPI sağda sayarak gelir. Script: `scripts/build_medya.py` (sıra: entegre -> inovasyon -> 2026 -> manifesto -> medya), görseller `assets/medya/`.
 - **KPI değerleri** kullanıcının ekran görüntüsünden (23 Aralık 2026): Toplam Erişim 26,4 M+ ve Toplam Reklam Eşdeğeri 46,5 M+ TL ("Total Reach", "Total Ad Equivalent"). `KPIS` içinden değişir. Renkli vurgu (mercan, gümüş, bakır) denendi, beğenilmedi; koyu zemin de istenmedi. Son hâl: küpürler solda renkli yığına toplanır, zemin kapaktaki gibi aydınlık gri stüdyoya döner, rakamlar sağda beyaz. Küpürlerin slayttaki gerçek konumu yığındaki yeridir; kolaj konumu animasyonla verilir (`path`).
