@@ -1,8 +1,9 @@
 """Ana destenin 4. slaytına (360° İletişim) 360° turu gömer.
-Akış: halka ortada açılır -> 16 kalem x 0,7 sn tur, fotoğraflar açılır -> halka sola kayar, 4 grup listesi gelir.
+Akış: halka solda, 4 grup listesi sağda açılır -> 1. tıklama: listeler çekilir, halka ortaya kayar (0°) ->
+her tıklama bir kalem: halka o kalemin payı kadar döner, adı ortada, fotoğrafı çevrede açılır -> 16. kalemde 360°.
 Tura özel şekiller düzenleme görünümünde slaytın 8 inç ALTINDA durur; animasyon onları yerine taşır.
 Kullanım: python build360_entegre.py kaynak.pptx cikti.pptx"""
-import sys, os, io, math
+import sys, os, io, math, copy
 from PIL import Image
 from lxml import etree
 from pptx import Presentation
@@ -11,7 +12,7 @@ from pptx.util import Pt
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from common import (textbox, rect, pic, I, RGBColor, SERIF, SANS, SW, SH, MSO_SHAPE)
-from anim import Timeline
+from build_inovasyon import TL as ClickTL
 AS = os.path.join(HERE, '..', 'assets')
 CARDS, DECK = os.path.join(AS, '360_kartlar'), os.path.join(AS, 'deck')
 
@@ -19,7 +20,8 @@ CX, CY, R = 3.75, 4.45, 1.95            # halkanın slayttaki son yeri
 TX = SW / 2                             # turdaki merkez (aynı yükseklik)
 OFF = TX - CX
 PARK = 8.0
-STEP, T0 = 700, 3200                    # video 0,2 sn'de başlar, tur 3 sn sonra
+GLIDE, GLIDE_D = 250, 1300               # 1. tıklamadan sonra halkanın ortaya kayması
+TURN = 650                              # bir kalemde halkanın dönme süresi
 PAPER = RGBColor(0xF4, 0xF3, 0xF0)
 # (ad, foto, (x, y, w, h), yatay kırpma odağı)
 # (temsili) = kalemin kendi fotoğrafı yok; desteden kampanya görseli kondu, gerçeği gelince değişecek
@@ -43,16 +45,10 @@ GROUPS = [
 ]
 CIKAN = ('Müşteri & Acente Etkinlikleri', 'Sanat İş Birliği')     # kullanıcı isteğiyle turdan ve son listeden çıktı
 N = sum(map(len, GROUPS))
-T1 = T0 + N * STEP
-CARD_OUT = T1 + 700
-GLIDE, GLIDE_D = T1 + 900, 1300
-LISTS = GLIDE + 650
 clamp = lambda v: max(0.0, min(1.0, v))
-smooth = lambda u: (lambda u: u * u * u * (u * (6 * u - 15) + 10))(clamp(u))
-glide = lambda t: OFF * (1 - smooth((t - GLIDE) / GLIDE_D))
 
 
-class TL(Timeline):
+class TL(ClickTL):
     def effect(self, spid, start, dur, text=False, fx=None, fy=None, keys=(), filt=None, fdur=500, vis=True):
         """Tek giriş efekti: görünür yap + isteğe bağlı filtre + mutlak zamana bağlı konum eğrisi (inç)."""
         b = self._set(spid, 'visible') if vis else ''
@@ -71,7 +67,6 @@ class TL(Timeline):
         self._wrap(0, 'entr', 0, start, b, spid, text)
 
 
-GK = [GLIDE + GLIDE_D * i / 24 for i in range(25)]
 UP = lambda t: -PARK
 
 
@@ -110,20 +105,6 @@ def main(src, dst):
 
     veil = rect(s, 0, PARK, SW, SH, RGBColor(0x0B, 0x0D, 0x10), alpha=50, name='Tur karartma')
     before(by['TextBox 24'], veil)
-    tl.effect(veil.shape_id, 0, CARD_OUT + 2000, fy=UP, filt='fade', fdur=900)
-    tl.fade_out(veil.shape_id, CARD_OUT, 1300)
-
-    tl.fade_in(by['TextBox 24'].shape_id, 200, 800, text=True)
-    tl.fade_up(by['Başlık'].shape_id, 350, 1000, 0.03, text=True)
-
-    # --- halka: ortada açılır, turdan sonra yerine kayar
-    def ring(sh, start, filt='fade', fdur=900, text=False):
-        tl.effect(sh.shape_id, start, GLIDE + GLIDE_D - start, text=text, fx=glide, keys=GK, filt=filt, fdur=fdur)
-    ring(by['Halka zemin'], 300)
-    ring(by['Halka taban'], 500)
-    ring(by['Halka noktalı'], 700)
-    tl.spin(by['Halka noktalı'].shape_id, 700, 60000)
-    ring(by['İç halka'], 800)
     vr = R - 0.42
     mv = s.shapes.add_movie(os.path.join(DECK, 'bosphorus_daire.mp4'), I(CX - vr), I(CY - vr), I(2 * vr), I(2 * vr),
                             poster_frame_image=os.path.join(DECK, 'bosphorus_daire_poster.jpg'), mime_type='video/mp4')
@@ -132,121 +113,133 @@ def main(src, dst):
     mv._element.spPr.find(qn('a:prstGeom')).set('prst', 'ellipse')
     vv = rect(s, CX - vr, CY - vr, 2 * vr, 2 * vr, RGBColor(0x0B, 0x0D, 0x10), alpha=56, shape=MSO_SHAPE.OVAL,
               name='Video perdesi')
-    before(by['İç halka'], mv); before(by['İç halka'], vv)
-    ring(mv, 200); ring(vv, 200)
-    tl.play_video(mv.shape_id, 7567, delay=200)
-
-    # --- merkez: sayaç + aktif kalemin adı
-    ring(by['360'], T1 + 450, 'fade', 600, text=True)
-    lab = by['TextBox 31']
-    tl.effect(lab.shape_id, 1000, T0 - 1000, text=True, fx=lambda t: OFF, filt='fade', fdur=700)
-    tl.fade_out(lab.shape_id, T0 - 180, 180, text=True)
-    ring(lab, T1 + 650, 'fade', 500, text=True)
-
-    marks = []                                # (derece, zaman)
-    k = 0
-    starts = []
-    for g, items in enumerate(GROUPS):
-        starts.append(T0 + k * STEP)
-        marks.append((90 * g, T0 + k * STEP)); k += len(items)
-    marks.append((360, T1))
-
-    def t_at(deg):
-        for (a, ta), (b, tb) in zip(marks, marks[1:]):
-            if deg <= b:
-                return ta + (tb - ta) * (deg - a) / (b - a)
-
-    def deg_at(t):
-        for (a, ta), (b, tb) in zip(marks, marks[1:]):
-            if t <= tb:
-                return a + (b - a) * clamp((t - ta) / (tb - ta))
-        return 360.0
-
-    # tur sırasında halkanın içi koyulaşır, kalemin adı büyük ve ortada; sayaç üstünde küçük durur
     dark = rect(s, TX - vr, CY - vr + PARK, 2 * vr, 2 * vr, RGBColor(0x0B, 0x0D, 0x10), alpha=62, shape=MSO_SHAPE.OVAL, name='Tur iç karartma')
-    before(by['İç halka'], dark)
-    tl.effect(dark.shape_id, T0 - 500, T1 - T0 + 1200, fy=UP, filt='fade', fdur=500)
-    tl.fade_out(dark.shape_id, T1, 600)
-    z = textbox(s, TX - 1.4, CY - 0.62 + PARK, 2.8, 0.95, [[('0°', {})]], 60, font=SERIF, align='c', anchor='m', name='Tur açılış 0')
-    tl.effect(z.shape_id, 900, T0 - 900, text=True, fy=UP, filt='fade', fdur=900)
-    tl.fade_out(z.shape_id, T0 - 250, 250, text=True)
-    for d in range(0, 360, 5):
-        f = textbox(s, TX - .8, CY - 1.12 + PARK, 1.6, .36, [[(f'{d}°', {})]], 18, font=SERIF, align='c', anchor='m',
-                    name=f'Tur sayaç {d:03d}', color=RGBColor(0xD0, 0xD1, 0xD3))
-        a, b = round(t_at(d)), round(t_at(d + 5))
-        tl.effect(f.shape_id, a, b - a + 200, text=True, fy=UP, filt='fade' if d == 0 else None, fdur=200)
-        tl.disappear(f.shape_id, b, text=True)
+    for q in (mv, vv, dark):
+        before(by['İç halka'], q)
 
-    # --- dört yay tam sayaç hızında çizilir
-    for g, items in enumerate(GROUPS):
-        full = len(items) * STEP * 4
-        ring(by[f'Grup yayı 0{g + 1}'], starts[g] - g * len(items) * STEP, 'wheel(1)', full)
-        ring(by[f'Grup no 0{g + 1}'], starts[g], 'fade', 500, text=True)
-
-    # --- yayın ucunda giden ışık
-    dot = rect(s, TX - .06, CY - .06 + PARK, .12, .12, RGBColor(255, 255, 255), shape=MSO_SHAPE.OVAL, name='Tur ışığı')
-    ef = dot._element.spPr.find(qn('a:effectLst'))
-    gl = etree.SubElement(ef, qn('a:glow')); gl.set('rad', str(int(Pt(11))))
-    c = etree.SubElement(gl, qn('a:srgbClr')); c.set('val', '9FD8E0'); etree.SubElement(c, qn('a:alpha')).set('val', '60000')
-    ang = lambda t: math.radians(deg_at(t))
-    tl.effect(dot.shape_id, T0 - 300, T1 - T0 + 900, filt='fade', fdur=300, keys=[t_at(d) for d in range(0, 361, 5)],
-              fx=lambda t: R * math.sin(ang(t)), fy=lambda t: -PARK - R * math.cos(ang(t)))
-    tl.fade_out(dot.shape_id, T1 + 50, 400)
-
-    # --- kalemler ve fotoğraflar
-    k = 0
-    for items in GROUPS:
-        for name, photo, box, focus in items:
-            t = T0 + k * STEP; k += 1
-            last = k == N
-            nm = textbox(s, TX - 1.5, CY - .62 + PARK, 3.0, 1.3, [[(ln, {})] for ln in name.split('\n')], 30, font=SERIF,
-                         align='c', anchor='m', line=.95, name=f'Tur {k:02d} ad', color=RGBColor(255, 255, 255))
-            nm.text_frame.word_wrap = False
-            hold = STEP - 130 + (450 if last else 0)
-            tl.effect(nm.shape_id, t, hold + 200, text=True, filt='fade', fdur=200, keys=[t + 40 * i for i in range(1, 9)],
-                      fy=lambda u, t=t: -PARK + .1 * (1 - clamp((u - t) / 320)) ** 3)
-            tl.fade_out(nm.shape_id, t + hold, 130, text=True)
-            if not photo:
-                continue
-            x, y, w, h = box
-            im = Image.open(os.path.join(CARDS, photo)).convert('RGB')
-            W, H = im.size; ar = w / h
-            if photo == 'c200.jpg':           # alttaki yarım 140 logosu kırpılsın
-                H = int(H * .88)
-            cw, ch = (int(H * ar), H) if W / H > ar else (W, int(W / ar))
-            x0, y0 = int((W - cw) * focus), (H - ch) // 2
-            buf = io.BytesIO(); im.crop((x0, y0, x0 + cw, y0 + ch)).save(buf, 'JPEG', quality=93); buf.seek(0)
-            card = pic(s, buf, x, y + PARK, w, h, name=f'Tur {k:02d} foto')
-            card._element.nvPicPr.cNvPr.set('descr', name.replace('\n', ' '))
-            card.line.color.rgb = RGBColor(255, 255, 255); card.line.width = Pt(.5)
-            etree.SubElement(card.line._ln.find(qn('a:solidFill'))[0], qn('a:alpha')).set('val', '45000')
-            dx, dy = x + w / 2 - TX, y + h / 2 - CY
-            n = math.hypot(dx, dy); dx, dy = dx / n, dy / n
-            # merkezden dışa yumuşak kayma, sonra çok yavaş süzülme
-            end = CARD_OUT + 900
-            path = lambda u, t=t, end=end: -.55 * (1 - clamp((u - t) / 1000)) ** 3 + .05 * clamp((u - t) / (end - t))
-            tl.effect(card.shape_id, t, end - t, filt='fade', fdur=600, keys=[t + 1000 * i / 14 for i in range(1, 15)],
-                      fx=lambda u, p=path, d=dx: p(u) * d, fy=lambda u, p=path, d=dy: p(u) * d - PARK)
-            # halkanın geçeceği sol taraf önce boşalır
-            tl.fade_out(card.shape_id, CARD_OUT + (0 if x < TX else 200), 500)
-
-    # --- 4 grup listesi: destedeki hareketin aynısı, daha sıkı aralıkla
+    # ========== açılış: halka solda, dört grup listesi sağda
+    tl.fade_in(by['TextBox 24'].shape_id, 200, 800, text=True)
+    tl.fade_up(by['Başlık'].shape_id, 350, 1000, 0.03, text=True)
+    rings = [mv, vv, by['Halka zemin'], by['Halka taban'], by['Halka noktalı'], by['İç halka']]
+    for q, t in zip(rings, (200, 200, 300, 500, 700, 800)):
+        tl.fade_in(q.shape_id, t, 900)
+    tl.spin(by['Halka noktalı'].shape_id, 700, 60000)
+    tl.play_video(mv.shape_id, 7567, delay=200)
+    tl.fade_in(by['360'].shape_id, 700, 700, text=True)
+    tl.fade_in(by['TextBox 31'].shape_id, 900, 700, text=True)
+    for g in range(4):                                       # dört yay tek çizgi gibi dolanır
+        tl.effect(by[f'Grup yayı 0{g + 1}'].shape_id, 700, 2000, filt='wheel(1)', fdur=2000)
+        tl.fade_in(by[f'Grup no 0{g + 1}'].shape_id, 800 + 500 * g, 500, text=True)
     seq = [('Connector 34', 'TextBox 35'), ('Connector 40', 'TextBox 41'), ('Connector 46', 'TextBox 47'),
            ('Connector 52', 'TextBox 53')]
     for g, (rule, num) in enumerate(seq):
-        d = LISTS + g * 300
+        d = 1100 + g * 350
         tl.wipe_in(by[rule].shape_id, d, 700, 'left')
         tl.fade_in(by[num].shape_id, d + 100, 600, text=True)
         tl.fade_up(by[f'Grup 0{g + 1}'].shape_id, d + 150, 800, .02, text=True)
         tl.fade_up(by[f'Grup listesi 0{g + 1}'].shape_id, d + 300, 900, .02, text=True)
 
+    # ========== 1. tıklama: listeler çekilir, halka ortaya kayar
+    tl.click()
+    for g, (rule, num) in enumerate(seq):
+        tl.fade_out(by[rule].shape_id, 60 * g, 350)
+        for q in (num, f'Grup 0{g + 1}', f'Grup listesi 0{g + 1}'):
+            tl.fade_out(by[q].shape_id, 60 * g, 350, text=True)
+        tl.fade_out(by[f'Grup yayı 0{g + 1}'].shape_id, 0, 350)
+        tl.fade_out(by[f'Grup no 0{g + 1}'].shape_id, 0, 350, text=True)
+    for q in ('360', 'TextBox 31'):
+        tl.fade_out(by[q].shape_id, 0, 350, text=True)
+    for q in rings:
+        tl.move(q.shape_id, GLIDE, GLIDE_D, OFF / SW, 0, accel=40000, decel=60000)
+    tl.effect(veil.shape_id, 200, 1000, fy=UP, filt='fade', fdur=1000)
+    end0 = GLIDE + GLIDE_D
+    tl.effect(dark.shape_id, end0 - 150, 500, fy=UP, filt='fade', fdur=500)
+    z = textbox(s, TX - 1.4, CY - 0.47 + PARK, 2.8, 0.95, [[('0°', {})]], 60, font=SERIF, align='c', anchor='m', name='Tur açılış 0')
+    tl.effect(z.shape_id, end0, 600, text=True, fy=UP, filt='fade', fdur=600)
+
+    # ========== her tıklama bir kalem
+    items = [(g, j, len(it), *q) for g, it in enumerate(GROUPS) for j, q in enumerate(it)]
+    arcs = by['Grup yayı 01']._element
+
+    def arc(a, b):
+        """Taban halkasının üstünde a-b derece arası beyaz yay parçası (slaydın altında bekler)."""
+        nid = max(int(q.get('id')) for q in s._element.iter() if str(q.tag).endswith('}cNvPr')) + 1
+        el = copy.deepcopy(arcs); c = el.nvSpPr.cNvPr; c.set('id', str(nid)); c.set('name', f'Tur yayı {a:.1f}-{b:.1f}')
+        off = el.spPr.find(qn('a:xfrm')).find(qn('a:off'))
+        off.set('x', str(int(off.get('x')) + I(OFF))); off.set('y', str(int(off.get('y')) + I(PARK)))
+        for gd, v in zip(el.spPr.iter(qn('a:gd')), (a, b)):
+            gd.set('fmla', f'val {round(((v - 90) % 360) * 60000)}')
+        before(dot, type('E', (), {'_element': el}))
+        return nid
+
+    dot = rect(s, TX - .06, CY - .06 + PARK, .12, .12, RGBColor(255, 255, 255), shape=MSO_SHAPE.OVAL, name='Tur ışığı')
+    ef = dot._element.spPr.find(qn('a:effectLst'))
+    gl = etree.SubElement(ef, qn('a:glow')); gl.set('rad', str(int(Pt(11))))
+    c = etree.SubElement(gl, qn('a:srgbClr')); c.set('val', '9FD8E0'); etree.SubElement(c, qn('a:alpha')).set('val', '60000')
+
+    prev = [z]
+    for k, (g, j, m, name, photo, box, focus) in enumerate(items, 1):
+        a, b = 90 * g + 90 * j / m, 90 * g + 90 * (j + 1) / m
+        tl.click()
+        tl.fade_out(prev[0].shape_id, 0, 180, text=True)
+        # halka bu kalemin payı kadar döner: yay parçaları, uçtaki ışık ve sayaç birlikte
+        P = 8
+        lo, hi = max(a, 90 * g + 2), min(b, 90 * g + 88)
+        for q in range(P):
+            u, v = a + (b - a) * q / P, a + (b - a) * (q + 1) / P
+            u, v = max(u, lo), min(v, hi)
+            if v - u > .05:
+                sid = arc(u, min(v + .4, hi))
+                tl.effect(sid, round(TURN * q / P), 60, fy=UP, filt='fade', fdur=60)
+        pos = lambda t, a=a, b=b: math.radians(a + (b - a) * clamp(t / TURN))
+        tl.effect(dot.shape_id, 0, TURN, filt='fade' if k == 1 else None, fdur=200, keys=[TURN * q / 12 for q in range(1, 12)],
+                  fx=lambda t: R * math.sin(pos(t)), fy=lambda t: -PARK - R * math.cos(pos(t)))
+        if k > 1:
+            tl.disappear(prev[1].shape_id, 0, text=True)
+        F = 6
+        for q in range(F + 1):
+            if q == 0 and k == 1:
+                continue
+            f = textbox(s, TX - .8, CY - 1.12 + PARK, 1.6, .36, [[(f'{round(a + (b - a) * q / F)}°', {})]], 18, font=SERIF, align='c', anchor='m',
+                        name=f'Tur sayaç {k:02d}.{q}', color=RGBColor(0xD0, 0xD1, 0xD3))
+            tl.effect(f.shape_id, round(TURN * q / F), 40, text=True, fy=UP)
+            if q < F:
+                tl.disappear(f.shape_id, round(TURN * (q + 1) / F), text=True)
+        if j == 0:
+            tl.effect(by[f'Grup no 0{g + 1}'].shape_id, 100, 500, text=True, fx=lambda t: OFF, filt='fade', fdur=500)
+
+        nm = textbox(s, TX - 1.5, CY - .62 + PARK, 3.0, 1.3, [[(ln, {})] for ln in name.split('\n')], 30, font=SERIF,
+                     align='c', anchor='m', line=.95, name=f'Tur {k:02d} ad', color=RGBColor(255, 255, 255))
+        nm.text_frame.word_wrap = False
+        tl.effect(nm.shape_id, 150, 450, text=True, filt='fade', fdur=350, keys=[150 + 45 * i for i in range(1, 10)],
+                  fy=lambda u: -PARK + .1 * (1 - clamp((u - 150) / 450)) ** 3)
+        prev = [nm, f]
+
+        x, y, w, h = box
+        im = Image.open(os.path.join(CARDS, photo)).convert('RGB')
+        W, H = im.size; ar = w / h
+        if photo == 'c200.jpg':           # alttaki yarım 140 logosu kırpılsın
+            H = int(H * .88)
+        cw, ch = (int(H * ar), H) if W / H > ar else (W, int(W / ar))
+        x0, y0 = int((W - cw) * focus), (H - ch) // 2
+        buf = io.BytesIO(); im.crop((x0, y0, x0 + cw, y0 + ch)).save(buf, 'JPEG', quality=93); buf.seek(0)
+        card = pic(s, buf, x, y + PARK, w, h, name=f'Tur {k:02d} foto')
+        card._element.nvPicPr.cNvPr.set('descr', name.replace('\n', ' '))
+        card.line.color.rgb = RGBColor(255, 255, 255); card.line.width = Pt(.5)
+        etree.SubElement(card.line._ln.find(qn('a:solidFill'))[0], qn('a:alpha')).set('val', '45000')
+        dx, dy = x + w / 2 - TX, y + h / 2 - CY
+        n = math.hypot(dx, dy); dx, dy = dx / n, dy / n
+        # merkezden dışa yumuşak kayma, sonra çok yavaş süzülme
+        path = lambda u: -.55 * (1 - clamp((u - 100) / 1000)) ** 3 + .05 * clamp((u - 100) / 9000)
+        tl.effect(card.shape_id, 100, 9000, filt='fade', fdur=600, keys=[100 + 1000 * i / 14 for i in range(1, 15)],
+                  fx=lambda u: path(u) * dx, fy=lambda u: path(u) * dy - PARK)
+
     s._element.find(qn('p:transition')).addnext(etree.fromstring(tl.xml()))
     s.notes_slide.notes_text_frame.text = (
-        f'Slayt kendiliğinden akar, tıklama gerekmez. İlk {T1 / 1000:.0f} saniyede halka ortada 0’dan 360°’ye döner; {N} çalışma '
-        f'0,7 saniye arayla geçer. Ardından halka sola kayar ve dört grup listesi gelir '
-        f'(yaklaşık {(LISTS + 2100) / 1000:.0f}. saniyede slayt son hâlindedir).')
+        f'Açılışta halka solda, dört grup listesi sağdadır. İlk tıklamada halka ortaya kayar. Sonraki her tıklamada bir çalışma açılır '
+        f'({N} çalışma); halka 0’dan 360°’ye tamamlanır. Toplam {N + 1} tıklama.')
     prs.save(dst)
-    print('T1', T1, 'glide', GLIDE, 'lists', LISTS, 'done', LISTS + 2100)
+    print('kalem', N, 'tıklama', len(tl.cuts))
 
 
 if __name__ == '__main__':

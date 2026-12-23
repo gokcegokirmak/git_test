@@ -36,6 +36,11 @@ Bu not yeni bir sohbette işe kaldığımız yerden devam etmek için yazıldı.
 - "Şimdi sıra 360° iletişimde." çıktı. Manifesto ve Carl Benz sözü kendiliğinden gelir; tıklayınca söz çekilir, "Peki her şey nasıl başladı?" gelir, kolaj 3. slaydın zeminine kararır; sonraki tıklama 1886.
 - Script: `scripts/build_manifesto.py` (sıra: entegre -> inovasyon -> 2026 -> manifesto).
 
+### 5. slayt: 360° artık tıklamalı (23 Aralık 2026)
+
+- Kullanıcı isteği, önceki otomatik turun yerine geçti: açılışta halka solda + dört grup listesi sağda; 1. tıklamada listeler çekilir, halka ortaya kayar (0°); sonraki her tıklamada bir kalem (16 kalem, toplam 17 tıklama). Halka her tıklamada o kalemin payı kadar döner, sonuncuda 360° olur.
+- Script: `scripts/build360_entegre.py` (tıklama başına dönüş süresi `TURN`). Yeni şekil kimliği her seferinde en büyük kimlikten hesaplanır; önceden ayrılırsa yazılarla çakışır.
+
 ### 6. ve 7. slayt: Neler başardık (23 Aralık 2026)
 
 - Başlık "140. yılımızı kutlamakla kalmadık, tarihimize yeni sayfalar ekledik." Metin ve KPI'lar kullanıcıdan.
