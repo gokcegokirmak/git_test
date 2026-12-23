@@ -56,7 +56,7 @@ def serpistir(ana, ek):
     return out
 
 
-START, GAP0, GAP1, FLY = 2500, 620, 170, 620      # ilk iniş, aralık baştan sona hızlanır, uçuş süresi
+START, GAP0, GAP1, FLY = 2400, 330, 125, 480      # ilk iniş, aralık baştan sona hızlanır, uçuş süresi
 # final yağmuru: aynı küpürler ilk kolajın üstüne makineli tüfek hızında yeniden iner
 RAIN = [
     ('yildizi-parliyor', 2.3, 2.2, 6), ('turkiye-yollarinda', 10.9, 2.4, -7), ('her-detayi-kusursuz', 6.4, 6.1, -4), ('cok-iddiali', 11.4, 6.1, 8),
@@ -176,7 +176,7 @@ def main(src, dst):
     tl.fx(o1.shape_id, 500, 1000, text=True, fade=800, y=up)
     tl.fx(o2.shape_id, 1350, 1000, text=True, fade=800, y=up)
     for o in (o1, o2):
-        tl.leave(o.shape_id, ts[2], 500, text=True, y=lambda u: -PARK)
+        tl.leave(o.shape_id, ts[3], 450, text=True, y=lambda u: -PARK)
     for k, ((p, th, off), (_, cx, cy, a, ang, t, fly, rain)) in enumerate(zip(shapes, ALL)):
         r = math.radians(ang)
         path(tl, p.shape_id, t, fly, BACK + 9 * k, 1500, 80 if rain else 160, off, 5.2 * math.cos(r), 4.2 * math.sin(r))
