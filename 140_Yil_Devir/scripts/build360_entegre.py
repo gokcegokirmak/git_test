@@ -1,6 +1,6 @@
 """Ana destenin 4. slaytına (360° İletişim) 360° turu gömer.
 Akış: halka solda, 4 grup listesi sağda açılır -> 1. tıklama: listeler çekilir, halka ortaya kayar (0°) ->
-her tıklama bir kalem, kronolojik: halka (360° = 2026) o tarihe kadar dolar, ad ve tarih ortada, fotoğraf çevrede -> son tıklama 'Yıl boyunca', 360°.
+her tıklama bir kalem, kronolojik: halka eşit pay döner, ad ve altında tarih ortada, fotoğraf çevrede -> 16. kalemde 360°.
 Tura özel şekiller düzenleme görünümünde slaytın 8 inç ALTINDA durur; animasyon onları yerine taşır.
 Kullanım: python build360_entegre.py kaynak.pptx cikti.pptx"""
 import sys, os, io, math, copy
@@ -11,7 +11,7 @@ from pptx.oxml.ns import qn
 from pptx.util import Pt
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from common import (textbox, rect, pic, I, RGBColor, SERIF, SANS, SANS_R, SW, SH, MSO_SHAPE)
+from common import (textbox, rect, pic, I, RGBColor, SERIF, SANS, SW, SH, MSO_SHAPE)
 from build_inovasyon import TL as ClickTL
 AS = os.path.join(HERE, '..', 'assets')
 CARDS, DECK = os.path.join(AS, '360_kartlar'), os.path.join(AS, 'deck')
@@ -21,37 +21,36 @@ TX = SW / 2                             # turdaki merkez (aynı yükseklik)
 OFF = TX - CX
 PARK = 8.0
 GLIDE, GLIDE_D = 250, 1300               # 1. tıklamadan sonra halkanın ortaya kayması
-turn = lambda deg: 500 + 8 * deg         # halkanın dönme süresi (ms): uzun yol daha uzun sürer
+TURN = 650                              # bir kalemde halkanın dönme süresi
 PAPER = RGBColor(0xF4, 0xF3, 0xF0)
-# Halka bir takvim yılıdır: 360° = 2026. Kalemler kronolojik; derece = tarihin yıldaki yeri.
-# (ad, tarih, derece, yanan ay (1-12), foto, (x, y, w, h), yatay kırpma odağı)
+# Kalemler kronolojik; halka her tıklamada eşit pay (360/16) döner. Tarihi bilinmeyenin altı boş kalır (kullanıcı isteği).
+# (ad, tarih, foto, (x, y, w, h), yatay kırpma odağı)
 # (temsili) = kalemin kendi fotoğrafı yok; desteden kampanya görseli kondu, gerçeği gelince değişecek
 ITEMS = [
-    ('S-Serisi\nDünya Prömiyeri', '29 Ocak 2026', 28, 1, 'sclass.jpg', (7.95, .5, 2.35, 1.1), .5),
-    ('Şirket\nEtkinliği', '7 Mayıs 2026', 125, 5, 'sirket.jpg', (10.4, .5, 2.25, 1.1), .5),
-    ('140. Yıl\nDoğu Ekspresi', '11–15 Mayıs 2026', 133, 5, 'dogu.jpg', (8.95, 1.7, 1.8, 1.1), .5),
-    ('C 200 4MATIC\n140th Year Edition', 'Haziran 2026', 150, 6, 'c200.jpg', (10.85, 1.7, 1.8, 1.1), .55),
-    ('Özel\nİndirimler', 'Haziran – Aralık 2026', 164, 6, 'indirim.jpg', (9.05, 2.9, 1.3, 1.6), .5),            # temsili
-    ('140 Years.\n140 Places.', 'İstanbul, 3–7 Eylül 2026', 245, 9, 'places.jpg', (10.45, 2.9, 2.2, 1.6), .5),
-    ('İç İletişim', 'Eylül – Ekim 2026', 250, 9, 'iciletisim.jpg', (9.05, 4.6, 1.5, 1.1), .5),
-    ('Klasik Araç\nSergileme', 'Eylül 2026', 257, 9, 'klasik.jpg', (10.65, 4.6, 2.0, 1.1), .5),
-    ('OneWeb / CRM', 'Eylül 2026', 265, 9, 'oneweb.jpg', (8.85, 5.8, 1.3, 1.15), .95),                         # temsili
-    ('The 140\nFestival', '17–18 Ekim 2026', 286, 10, 'festival.jpg', (.7, 1.95, 3.65, 1.65), .5),
-    # ayı henüz bilinmiyor: halka ilerlemez, yalnız "2026" yazar
-    ('MB Müzesi\nStuttgart', '2026', 286, None, 'muze.jpg', (.7, 3.7, 1.75, 1.05), .5),
-    ('Kırmızı Çocuklar\nDerneği Bağışı', '2026', 286, None, 'kirmizi.jpg', (10.25, 5.8, 2.4, 1.15), .5),
+    ('S-Serisi\nDünya Prömiyeri', '29 Ocak 2026', 'sclass.jpg', (7.95, .5, 2.35, 1.1), .5),
+    ('Şirket\nEtkinliği', '7 Mayıs 2026', 'sirket.jpg', (10.4, .5, 2.25, 1.1), .5),
+    ('140. Yıl\nDoğu Ekspresi', '11–15 Mayıs 2026', 'dogu.jpg', (8.95, 1.7, 1.8, 1.1), .5),
+    ('C 200 4MATIC\n140th Year Edition', 'Haziran 2026', 'c200.jpg', (10.85, 1.7, 1.8, 1.1), .55),
+    ('Özel\nİndirimler', 'Haziran – Aralık 2026', 'indirim.jpg', (9.05, 2.9, 1.3, 1.6), .5),            # temsili
+    ('140 Years.\n140 Places.', 'İstanbul, 3–7 Eylül 2026', 'places.jpg', (10.45, 2.9, 2.2, 1.6), .5),
+    ('İç İletişim', 'Eylül – Ekim 2026', 'iciletisim.jpg', (9.05, 4.6, 1.5, 1.1), .5),
+    ('Klasik Araç\nSergileme', 'Eylül 2026', 'klasik.jpg', (10.65, 4.6, 2.0, 1.1), .5),
+    ('OneWeb / CRM', 'Eylül 2026', 'oneweb.jpg', (8.85, 5.8, 1.3, 1.15), .95),                         # temsili
+    ('The 140\nFestival', '17–18 Ekim 2026', 'festival.jpg', (.7, 1.95, 3.65, 1.65), .5),
+    # tarihi henüz bilinmiyor
+    ('MB Müzesi\nStuttgart', '', 'muze.jpg', (.7, 3.7, 1.75, 1.05), .5),
+    ('Kırmızı Çocuklar\nDerneği Bağışı', '', 'kirmizi.jpg', (10.25, 5.8, 2.4, 1.15), .5),
+    # yıl boyunca sürenler
+    ('Dijital Kampanya\n& İş Birlikleri', 'Yıl boyunca', 'kampanya.jpg', (2.55, 3.7, 1.8, 1.05), .5),
+    ('SEO & SEM', 'Yıl boyunca', 'seo.jpg', (2.3, 6.15, 2.05, .8), .5),                          # temsili
+    ('Sektörel\nMedya', 'Yıl boyunca', 'sektorel.jpg', (2.3, 4.85, 2.05, 1.2), .5),               # gazete küpürü (364 px: daha büyük kullanma)
+    ('Açıkhava', 'Yıl boyunca', 'acikhava.jpg', (.7, 4.85, 1.5, 2.1), .5),
 ]
-# son tıklama: yıl boyunca sürenler birlikte gelir, halka 360°'ye tamamlanır
-YIL = [('Dijital Kampanya & İş Birlikleri', 'kampanya.jpg', (2.55, 3.7, 1.8, 1.05), .5),
-       ('SEO & SEM', 'seo.jpg', (2.3, 6.15, 2.05, .8), .5),                          # temsili
-       ('Sektörel Medya', 'sektorel.jpg', (2.3, 4.85, 2.05, 1.2), .5),               # gazete küpürü (364 px: daha büyük kullanma)
-       ('Açıkhava', 'acikhava.jpg', (.7, 4.85, 1.5, 2.1), .5)]
-AYLAR = 'OCA ŞUB MAR NİS MAY HAZ TEM AĞU EYL EKİ KAS ARA'.split()
 YENI_AD = {'140 Year Festival': 'The 140 Festival'}
 CIKAN = ('Müşteri & Acente Etkinlikleri', 'Sanat İş Birliği')     # kullanıcı isteğiyle turdan ve son listeden çıktı
 SEQ = [('Connector 34', 'TextBox 35'), ('Connector 40', 'TextBox 41'), ('Connector 46', 'TextBox 47'),
        ('Connector 52', 'TextBox 53')]          # (çizgi, numara)
-N = len(ITEMS) + len(YIL)
+N = len(ITEMS)
 clamp = lambda v: max(0.0, min(1.0, v))
 
 
@@ -177,23 +176,6 @@ def main(src, dst):
     z = textbox(s, TX - 1.4, CY - 0.47 + PARK, 2.8, 0.95, [[('0°', {})]], 60, font=SERIF, align='c', anchor='m', name='Tur açılış 0')
     tl.effect(z.shape_id, end0, 600, text=True, fy=UP, filt='fade', fdur=600)
 
-    # ay adları halkanın iç bandında, saat kadranı gibi
-    aylar = []
-    for q, ad in enumerate(AYLAR):
-        g = math.radians(30 * q + 15)
-        for ton in ('soluk', 'parlak'):
-            tb = textbox(s, TX + 1.74 * math.sin(g) - .3, CY - 1.74 * math.cos(g) - .11 + PARK, .6, .22, [[(ad, {})]], 9, font=SANS_R, align='c', anchor='m',
-                         name=f'Ay {ad} {ton}', color=RGBColor(0xF4, 0xF3, 0xF0) if ton == 'parlak' else RGBColor(0x8C, 0x90, 0x95))
-            tb.text_frame.word_wrap = False
-            aylar.append(tb)
-        tl.effect(aylar[-2].shape_id, end0 + 40 * q, 500, text=True, fy=UP, filt='fade', fdur=500)
-    yanan = set()
-
-    def yak(q, t):
-        if q not in yanan:
-            yanan.add(q)
-            tl.effect(aylar[2 * q + 1].shape_id, t, 400, text=True, fy=UP, filt='fade', fdur=400)
-
     # ========== her tıklama bir kalem
     arcs = by['Grup yayı 01']._element
 
@@ -240,54 +222,41 @@ def main(src, dst):
                   fy=lambda u: -PARK + .1 * (1 - clamp((u - t0) / 450)) ** 3)
         return tb
 
-    prev, sayac, a = [z], None, 0
-    for k, (name, tarih, b, ay, photo, box, focus) in enumerate(ITEMS + [(None, None, 360, None, None, None, None)], 1):
+    prev, sayac = [z], None
+    for k, (name, tarih, photo, box, focus) in enumerate(ITEMS, 1):
+        a, b = 360 * (k - 1) / N, 360 * k / N
         tl.click()
         for q in prev:
             tl.fade_out(q.shape_id, 0, 180, text=True)
-        # halka bu tarihe kadar dolar: yay parçaları, uçtaki ışık ve sayaç birlikte
-        T = turn(b - a)
-        if b > a:
-            P = max(3, math.ceil((b - a) / 7))
-            for q in range(P):
-                u, v = a + (b - a) * q / P, a + (b - a) * (q + 1) / P
-                tl.effect(arc(u, min(v + .4, 359.99)), round(T * q / P), 60, fy=UP, filt='fade', fdur=60)
-            pos = lambda t, a=a, b=b: math.radians(a + (b - a) * clamp(t / T))
-            kn = max(12, math.ceil((b - a) / 5))
-            tl.effect(dot.shape_id, 0, round(T), filt='fade' if k == 1 else None, fdur=200, keys=[T * q / kn for q in range(1, kn)],
-                      fx=lambda t: R * math.sin(pos(t)), fy=lambda t: -PARK - R * math.cos(pos(t)))
-            if sayac is not None:
-                tl.disappear(sayac.shape_id, 0, text=True)
-            F = min(14, max(4, (b - a) // 3))
-            for q in range(F + 1):
-                if q == 0 and k == 1:
-                    continue
-                sayac = textbox(s, TX - .8, CY - 1.17 + PARK, 1.6, .36, [[(f'{round(a + (b - a) * q / F)}°', {})]], 18, font=SERIF, align='c', anchor='m',
-                                name=f'Tur sayaç {k:02d}.{q}', color=RGBColor(0xD0, 0xD1, 0xD3))
-                tl.effect(sayac.shape_id, round(T * q / F), 40, text=True, fy=UP)
-                if q < F:
-                    tl.disappear(sayac.shape_id, round(T * (q + 1) / F), text=True)
-        if name:
-            if ay:
-                yak(ay - 1, round(T * .7))
-            nm = yazi([[(ln, {})] for ln in name.split('\n')], CY - .76, 1.15, 30, SERIF, 150, f'Tur {k:02d} ad')
-            dt = yazi([[(tarih, {})]], CY + .44, .34, 15, SANS, 300, f'Tur {k:02d} tarih', RGBColor(0xE6, 0xE7, 0xE8))
-            prev = [nm, dt]
-            kart(k, name, photo, box, focus)
-        else:
-            for q in range(12):
-                yak(q, round(T * clamp((30 * q + 15 - a) / (b - a))) + 100)
-            yazi([[('Yıl boyunca', {'i': True})]], CY - .72, .6, 32, SERIF, 150, 'Tur yıl boyunca')
-            yazi([[(q[0], {})] for q in YIL], CY - .02, 1.0, 12, SANS, 350, 'Tur yıl boyunca liste', RGBColor(0xE6, 0xE7, 0xE8), 1.15)
-            for q, (ad, ph, bx, fo) in enumerate(YIL):
-                kart(k + q, ad, ph, bx, fo, 100 + 220 * q)
-        a = b
+        # halka eşit pay döner: yay parçaları, uçtaki ışık ve sayaç birlikte; çeyrekler arasında açılıştaki gibi ince boşluk
+        P, F, c0 = 8, 6, 90 * int(a // 90)
+        lo, hi = c0 + 2, c0 + 88
+        for q in range(P):
+            u, v = max(a + (b - a) * q / P, lo), min(a + (b - a) * (q + 1) / P, hi)
+            if v - u > .05:
+                tl.effect(arc(u, min(v + .4, hi)), round(TURN * q / P), 60, fy=UP, filt='fade', fdur=60)
+        pos = lambda t: math.radians(a + (b - a) * clamp(t / TURN))
+        tl.effect(dot.shape_id, 0, TURN, filt='fade' if k == 1 else None, fdur=200, keys=[TURN * q / 12 for q in range(1, 12)],
+                  fx=lambda t: R * math.sin(pos(t)), fy=lambda t: -PARK - R * math.cos(pos(t)))
+        if sayac is not None:
+            tl.disappear(sayac.shape_id, 0, text=True)
+        for q in range(F + 1):
+            if q == 0 and k == 1:
+                continue
+            sayac = textbox(s, TX - .8, CY - 1.17 + PARK, 1.6, .36, [[(f'{round(a + (b - a) * q / F)}°', {})]], 18, font=SERIF, align='c', anchor='m',
+                            name=f'Tur sayaç {k:02d}.{q}', color=RGBColor(0xD0, 0xD1, 0xD3))
+            tl.effect(sayac.shape_id, round(TURN * q / F), 40, text=True, fy=UP)
+            if q < F:
+                tl.disappear(sayac.shape_id, round(TURN * (q + 1) / F), text=True)
+        prev = [yazi([[(ln, {})] for ln in name.split('\n')], CY - (.76 if tarih else .62), 1.15, 30, SERIF, 150, f'Tur {k:02d} ad')]
+        if tarih:
+            prev.append(yazi([[(tarih, {})]], CY + .44, .34, 15, SANS, 300, f'Tur {k:02d} tarih', RGBColor(0xE6, 0xE7, 0xE8)))
+        kart(k, name, photo, box, focus)
 
     s._element.find(qn('p:transition')).addnext(etree.fromstring(tl.xml()))
     s.notes_slide.notes_text_frame.text = (
-        f'Açılışta halka solda, dört grup listesi sağdadır. İlk tıklamada halka ortaya kayar; halka 2026 takvimidir (360° = bir yıl). '
-        f'Sonraki {len(ITEMS)} tıklamada çalışmalar tarih sırasıyla açılır, son tıklamada yıl boyunca süren {len(YIL)} çalışma birlikte gelir ve halka '
-        f'360°’ye tamamlanır. Toplam {len(tl.cuts)} tıklama.')
+        f'Açılışta halka solda, dört grup listesi sağdadır. İlk tıklamada halka ortaya kayar. '
+        f'Sonraki her tıklamada bir çalışma tarih sırasıyla açılır ({N} çalışma); halka 0’dan 360°’ye tamamlanır. Toplam {len(tl.cuts)} tıklama.')
     prs.save(dst)
     print('kalem', N, 'tıklama', len(tl.cuts))
 

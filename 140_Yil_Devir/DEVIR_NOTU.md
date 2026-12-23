@@ -42,12 +42,13 @@ Bu not yeni bir sohbette işe kaldığımız yerden devam etmek için yazıldı.
 - Başlıklar kullanıcıdan: 1888 "Tarihteki en uzun…", 1926 "100 yıl önce Mercedes-Benz markası işte böyle doğdu.", 1978 "Tarihte ilk kez…".
 - 4. slaytta alttaki "29 Ocak 1886…" notu silindi. Mesaj: "Bu tarihi yılı, 360 derece kurguladığımız kapsamlı iletişim çalışmalarımızla 1000 paydaşımızla birlikte anlatmayı başardık!"
 
-### 5. slayt: 360° bir takvim yılı (23 Aralık 2026, önceki tur notlarının yerine geçer)
+### 5. slayt: 360° tur, tıklamalı ve kronolojik (23 Aralık 2026, önceki tur notlarının yerine geçer)
 
-- Açılış: halka solda + dört grup listesi sağda (çizgiler başlıkların altında; 2. grup "Marka Deneyimi & Kurumsal Sosyal Sorumluluk"). 1. tıklama: listeler çekilir, halka ortaya kayar, ay adları kadran gibi gelir (0°).
-- Sonraki 12 tıklama kronolojik kalemler: halka o tarihe kadar dolar, ad + tarih ortada. 14. tıklama: "Yıl boyunca" (Dijital Kampanya, SEO & SEM, Sektörel Medya, Açıkhava) birlikte, halka 360°.
-- Tarihler kullanıcıdan. BEKLEYEN: MB Müzesi Stuttgart ve Kırmızı Çocuklar Derneği Bağışı'nın ayı (şimdilik "2026", halka ilerlemez); OneWeb / CRM "Eylül 2026" teyidi. Ay gelince `ITEMS` içinde sıraya koyup derece = yılın günü x 360/365 ver.
-- Script: `scripts/build360_entegre.py` (`ITEMS`, `YIL`). Yeni şekil kimliği her seferinde en büyük kimlikten hesaplanır.
+- Açılış: halka solda + dört grup listesi sağda (çizgiler başlıkların altında; 2. grup "Marka Deneyimi & Kurumsal Sosyal Sorumluluk"). 1. tıklama: listeler çekilir, halka ortaya kayar (0°).
+- Sonraki 16 tıklama: kronolojik kalemler, halka her seferinde eşit pay (22,5°) döner, ad ve altında tarih ortada. Toplam 17 tıklama.
+- **Takvim/ay kadranlı hâl denendi, kullanıcı istemedi.** Grup numaraları (01-04) turda yok, çünkü kronolojik sırada gruplar karışıyor.
+- Tarihler kullanıcıdan. MB Müzesi Stuttgart ve Kırmızı Çocuklar Derneği Bağışı'nın tarihi yok, altı bilerek boş ("2026" yazma). OneWeb / CRM "Eylül 2026" teyit bekliyor.
+- Script: `scripts/build360_entegre.py` (`ITEMS`). Yeni şekil kimliği her seferinde en büyük kimlikten hesaplanır.
 
 ### 6. ve 7. slayt: Neler başardık (23 Aralık 2026)
 
