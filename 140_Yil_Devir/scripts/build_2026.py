@@ -10,7 +10,7 @@ from build_inovasyon import TL, big_year, IMG, BIG_CY
 P = '{http://schemas.openxmlformats.org/presentationml/2006/main}'
 _B = {'b': True, 'font': SANS_R}
 MESAJ = [[('Bu tarihi yılı, ', {}), ('360 derece', _B), (' kurguladığımız kapsamlı iletişim çalışmalarımızla', {})],
-         [('toplam ', {}), ('1.000 paydaşımıza', _B), (' anlatmayı başardık.', {})]]
+         [('1000 paydaşımızla', _B), (' birlikte anlatmayı başardık!', {})]]
 SHRINK, SHRINK_D = 800, 1100                      # 2026 büyük açılır, sonra küçülüp yerine oturur
 SMALL, SMALL_CY = .50, 1.65                        # oturduğu boy (büyüğe oranı) ve yüksekliği
 OPEN, LINE, GO, SPEED = 1800, 2600, 3500, .75      # başlık, çizginin gelişi, aracın kalkışı, süre katsayısı (1 = ilk hız, küçük = hızlı)
@@ -24,9 +24,9 @@ def main(src, dst):
     timing = s._element.find(P + 'timing')
     main_grp = [c for c in timing.iter(P + 'cTn') if c.get('id') == '4'][0].find(P + 'childTnLst')
     bld = timing.find(P + 'bldLst')
-    # 1) eski logo, ayraç ve paragraflar çıkar
+    # 1) eski logo, ayraç, paragraflar ve 1886 patent notu çıkar
     gone = set()
-    for nm in ('140 logo', 'Connector 5', 'Paragraf 1', 'Paragraf 2'):
+    for nm in ('140 logo', 'Connector 5', 'Paragraf 1', 'Paragraf 2', 'Not 1886'):
         gone.add(str(by[nm].shape_id)); by[nm]._element.getparent().remove(by[nm]._element)
     for par in list(main_grp):
         if next(par.iter(P + 'spTgt')).get('spid') in gone:

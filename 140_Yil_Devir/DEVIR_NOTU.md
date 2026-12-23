@@ -36,6 +36,12 @@ Bu not yeni bir sohbette işe kaldığımız yerden devam etmek için yazıldı.
 - "Şimdi sıra 360° iletişimde." çıktı. Manifesto ve Carl Benz sözü kendiliğinden gelir; tıklayınca söz çekilir, "Peki her şey nasıl başladı?" gelir, kolaj 3. slaydın zeminine kararır; sonraki tıklama 1886.
 - Script: `scripts/build_manifesto.py` (sıra: entegre -> inovasyon -> 2026 -> manifesto).
 
+### 3. ve 4. slayt metin güncellemesi (23 Aralık 2026, önceki notların yerine geçer)
+
+- 3. slaytta 1901, 1934, 1951, 1995 çıktı (görselleri `assets/inovasyon` içinde duruyor). Kalanlar: 1886, 1888, 1926, 1936, 1978, 2006, 2013, 2021, 2023; toplam 9 tıklama. Patent numarası yazılmıyor.
+- Başlıklar kullanıcıdan: 1888 "Tarihteki en uzun…", 1926 "100 yıl önce Mercedes-Benz markası işte böyle doğdu.", 1978 "Tarihte ilk kez…".
+- 4. slaytta alttaki "29 Ocak 1886…" notu silindi. Mesaj: "Bu tarihi yılı, 360 derece kurguladığımız kapsamlı iletişim çalışmalarımızla 1000 paydaşımızla birlikte anlatmayı başardık!"
+
 ### 5. slayt: 360° artık tıklamalı (23 Aralık 2026)
 
 - Kullanıcı isteği, önceki otomatik turun yerine geçti: açılışta halka solda + dört grup listesi sağda; 1. tıklamada listeler çekilir, halka ortaya kayar (0°); sonraki her tıklamada bir kalem (16 kalem, toplam 17 tıklama). Halka her tıklamada o kalemin payı kadar döner, sonuncuda 360° olur.

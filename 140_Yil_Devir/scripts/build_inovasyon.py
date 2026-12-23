@@ -12,26 +12,18 @@ from anim import Timeline
 IMG = os.path.join(HERE, '..', 'assets', 'inovasyon')
 BODY, MUTED = RGBColor(0xD0, 0xD1, 0xD3), RGBColor(0xB9, 0xBB, 0xBE)      # destedeki metin grileri
 PARK, LINE_Y = 8.0, 6.5
-# yıl, görsel kutusu (x, y, w), giriş: R sağdan / L soldan / Z yakınlaşma, başlık (ikinci satır italik), açıklama
+# yıl, görsel kutusu (x, y, w), giriş: R sağdan / L soldan / Z yakınlaşma, başlık (son satır italik), açıklama
 SCENES = [
     ('1886', (1.5, -.1, 12.0), 'R', 'Her şey tek bir\npatentle başladı.',
-     'Carl Benz, motorlu üç tekerlekli aracı için patent başvurusu yaptı. 37435 numaralı bu belge, otomobilin doğum belgesi kabul ediliyor.'),
-    ('1888', (2.9, .6, 10.6), 'Z', 'İlk uzun yolculuğa\nbir kadın çıktı.',
+     'Carl Benz, motorlu üç tekerlekli aracı için patent başvurusu yaptı. Bu belge, otomobilin doğum belgesi kabul ediliyor.'),
+    ('1888', (2.9, .6, 10.6), 'Z', 'Tarihteki en uzun\nyolculuğa bir kadın çıktı.',
      'Carl Benz’in eşi Bertha Benz, iki oğluyla Mannheim’dan Pforzheim’a 104\u00a0km yol yaptı. Otomobilin günlük hayatta kullanılabileceğini herkese o gösterdi.'),
-    ('1901', (1.9, -.05, 11.5), 'R', 'Modern otomobilin\nilk örneği doğdu.',
-     'Wilhelm Maybach’ın tasarladığı Mercedes 35 PS, alçak gövdesi ve petek radyatörüyle at arabası görünümünü geride bıraktı. Sonraki otomobillere örnek oldu.'),
-    ('1926', (4.35, .55, 9.2), 'Z', 'İki rakip\ntek yıldızda buluştu.',
-     'Otomobilin iki öncüsü Benz & Cie. ile Daimler-Motoren-Gesellschaft güçlerini birleştirdi. Mercedes-Benz markası böyle doğdu.'),
-    ('1934', (1.4, -.2, 12.0), 'L', 'Gümüş Oklar\nefsanesi başladı.',
-     '750\u00a0kg sınırını aşmamak için yarış otomobilinin boyası kazındı, altından gümüş rengi alüminyum gövde çıktı. Bu renk, Mercedes-Benz’in pistlerdeki simgesi oldu.'),
+    ('1926', (4.35, .55, 9.2), 'Z', '100 yıl önce\nMercedes-Benz markası\nişte böyle doğdu.',
+     'Otomobilin iki öncüsü Benz & Cie. ile Daimler-Motoren-Gesellschaft güçlerini birleştirdi. İki rakip tek yıldızda buluştu.'),
     ('1936', (4.5, .9, 8.9), 'R', 'Dizel motor\nbinek otomobile girdi.',
      '260 D, dünyanın seri üretilen ilk dizel binek otomobili oldu. Artık daha az yakıtla daha uzun yol gitmek mümkündü.'),
-    ('1951', (4.55, .85, 8.8), 'R', 'Otomobil, insanı\nkorumak için tasarlandı.',
-     'Mercedes-Benz, ezilme bölgesi fikri için patent başvurusu yaptı: Çarpışmada ön ve arka bölümler darbeyi emiyor, sağlam kabin yolcuyu koruyor.'),
-    ('1978', (4.8, .9, 8.4), 'R', 'En sert frende bile\nkontrol sürücüde.',
+    ('1978', (4.8, .9, 8.4), 'R', 'Tarihte ilk kez\nen sert frende bile\nkontrol sürücüde.',
      'S-Serisi ile tanıtılan ABS, fren sırasında tekerleklerin kilitlenmesini önledi. Sürücü, ani frende de otomobile yön verebildi.'),
-    ('1995', (2.3, -.4, 12.4), 'L', 'Otomobil, savrulmayı\nönlemeyi öğrendi.',
-     'Bosch ile geliştirilen ESP, otomobilin kaymaya başladığını sürücüden önce fark ediyor. Milisaniyeler içinde devreye girip aracı yeniden dengeliyor.'),
     ('2006', (3.95, .55, 9.5), 'Z', 'Otomobilin tarihi\ntek çatı altında.',
      'Mercedes-Benz Müzesi Stuttgart’ta kapılarını açtı. 9\u00a0kata yayılan 160\u00a0araç, otomobilin ilk günden bugüne uzanan hikâyesini anlatıyor.'),
     ('2013', (4.1, .55, 9.5), 'L', 'Bertha’nın yolunda,\nbu kez otonom.',
@@ -152,10 +144,11 @@ def main(src, dst):
     ey = label(s, .7, .55, 6, '140 Years of Innovation', color=BODY, size=10, name='Üst etiket')
     for i, (yr, _, _, head, desc) in enumerate(ALL):
         pk = PARK
-        a, b = head.split('\n')
-        t = [textbox(s, .7, 3.25 + pk, 4.7, 1.2, [[(a, {})], [(b, {'i': True})]], 32, font=SERIF, line=.98, name=f'{yr} başlık')]
+        *a, b = head.split('\n')
+        low = .47 * (len(a) - 1)                 # üç satırlı başlıkta açıklama aşağı iner
+        t = [textbox(s, .7, 3.25 + pk, 4.7, 1.2 + low, [[(q, {})] for q in a] + [[(b, {'i': True})]], 32, font=SERIF, line=.98, name=f'{yr} başlık')]
         if desc:
-            t.append(textbox(s, .7, 4.55 + pk, 4.1, 1.4, [[(desc, {})]], 16, font=SANS, color=BODY, line=1.12, name=f'{yr} açıklama'))
+            t.append(textbox(s, .7, 4.55 + low + pk, 4.1, 1.4, [[(desc, {})]], 16, font=SANS, color=BODY, line=1.12, name=f'{yr} açıklama'))
         texts.append(t)
     # yıl haneleri: değişmeyen hane yerinde kalır, değişen hane sayaç gibi yuvarlanır
     ROLL, RD = 1.7, 520
