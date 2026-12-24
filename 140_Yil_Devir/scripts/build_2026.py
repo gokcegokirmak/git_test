@@ -11,9 +11,9 @@ P = '{http://schemas.openxmlformats.org/presentationml/2006/main}'
 _B = {'b': True, 'font': SANS_R}
 MESAJ = [[('Bu tarihi yılı, ', {}), ('360 derece', _B), (' kurguladığımız kapsamlı iletişim çalışmalarımızla', {})],
          [('1000 paydaşımızla', _B), (' birlikte anlatmayı başardık!', {})]]
-SHRINK, SHRINK_D = 800, 1100                      # 2026 büyük açılır, sonra küçülüp yerine oturur
+SHRINK, SHRINK_D = 60, 800                      # 2026 büyük açılır, sonra küçülüp yerine oturur
 SMALL, SMALL_CY = .50, 1.65                        # oturduğu boy (büyüğe oranı) ve yüksekliği
-OPEN, LINE, GO, SPEED = 1800, 2600, 3500, .75      # başlık, çizginin gelişi, aracın kalkışı, süre katsayısı (1 = ilk hız, küçük = hızlı)
+OPEN, LINE, GO, SPEED = 600, 1000, 1700, .65      # başlık, çizginin gelişi, aracın kalkışı, süre katsayısı (1 = ilk hız, küçük = hızlı)
 
 
 def main(src, dst):
@@ -62,9 +62,9 @@ def main(src, dst):
     tl = TL()
     tl.move(big.shape_id, SHRINK, SHRINK_D, 0, (SMALL_CY - BIG_CY) / SH, text=True, accel=35000, decel=65000)
     tl.scale(big.shape_id, SHRINK, SHRINK_D, SMALL * 100, text=True, accel=35000, decel=65000)
-    tl.fade_out(zemin.shape_id, SHRINK, 1700)
-    tl.fade_up(h.shape_id, OPEN, 900, .03, text=True)
-    tl.fade_up(m.shape_id, OPEN + 1100, 900, .02, text=True)
+    tl.fade_out(zemin.shape_id, SHRINK, 1000)
+    tl.fade_up(h.shape_id, OPEN, 650, .03, text=True)
+    tl.fade_up(m.shape_id, OPEN + 600, 650, .02, text=True)
     new = etree.fromstring(tl.xml())
     # kelime kelime geliş
     for c in new.iter(P + 'cTn'):

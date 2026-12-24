@@ -198,18 +198,18 @@ def main(src, dst):
     for t in texts[-1]:
         tl.leave(t.shape_id, 0, 300, text=True)
     tl.leave(ey.shape_id, 0, 500, text=True)
-    tl.wipe_in(segs[n].shape_id, 100, 1900, 'left')
-    for k, (d, rd) in enumerate(((0, 480), (560, 520), (1160, 700))):       # giderek ağırlaşan sayaç
+    tl.wipe_in(segs[n].shape_id, 50, 1050, 'left')
+    for k, (d, rd) in enumerate(((0, 300), (330, 330), (690, 470))):       # giderek ağırlaşan sayaç
         for p, (tb, dp), old in digits[n + k]:
             tl.leave(old[0].shape_id, d, rd, text=True, fade=rd // 2, y=lambda u, q=old[1]: -q - ROLL * io(u))
             tl.fx(tb.shape_id, d, rd, text=True, fade=rd, y=lambda u, q=dp: -q + ROLL * (1 - io(u)))
-    tl.fade_in(dots[n].shape_id, 1800, 300)
-    G0 = 2150
-    def ease(u):                                 # ilk 225 ms yerinde durur (sayaçtan tek parça 2026'ya geçiş), sonra büyür
-        u = max(0, (u - .15) / .85)
+    tl.fade_in(dots[n].shape_id, 1000, 250)
+    G0 = 1190
+    def ease(u):                                 # ilk 220 ms yerinde durur (sayaçtan tek parça 2026'ya geçiş), sonra büyür
+        u = max(0, (u - .23) / .77)
         return io(u) * .7 + out3(u) * .3
     dx, dy = YX + 2 * PITCH - SW / 2, YY + YH / 2 - BIG_CY
-    tl.fx(big.shape_id, G0, 1500, text=True, fade=220, x=lambda u: dx * (1 - ease(u)), y=lambda u: dy * (1 - ease(u)),
+    tl.fx(big.shape_id, G0, 950, text=True, fade=220, x=lambda u: dx * (1 - ease(u)), y=lambda u: dy * (1 - ease(u)),
           w=lambda u: 1 / BIG + (1 - 1 / BIG) * ease(u))
     for p in range(4):
         tl.leave(cur[p][1][0].shape_id, G0, 220, text=True)

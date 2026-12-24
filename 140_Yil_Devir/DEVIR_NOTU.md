@@ -42,14 +42,18 @@ Bu not yeni bir sohbette işe kaldığımız yerden devam etmek için yazıldı.
 - Başlıklar kullanıcıdan: 1888 "Tarihteki en uzun…", 1926 "100 yıl önce Mercedes-Benz markası işte böyle doğdu.", 1978 "Tarihte ilk kez…".
 - 4. slaytta alttaki "29 Ocak 1886…" notu silindi. Mesaj: "Bu tarihi yılı, 360 derece kurguladığımız kapsamlı iletişim çalışmalarımızla 1000 paydaşımızla birlikte anlatmayı başardık!"
 
-### 5. slayt: 360° tur, tıklamalı ve kronolojik (23 Aralık 2026, önceki tur notlarının yerine geçer)
+### 5. slayt: 360° tur, TIKLAMASIZ (24 Aralık 2026, önceki tur notlarının yerine geçer)
 
-- Açılış: halka solda + dört grup listesi sağda (çizgiler başlıkların altında; 2. grup "Marka Deneyimi & Kurumsal Sosyal Sorumluluk"). 1. tıklama: listeler çekilir, halka ortaya kayar (0°).
-- Sonraki 16 tıklama: kronolojik kalemler, halka her seferinde eşit pay (22,5°) döner, ad ve altında tarih ortada. Toplam 17 tıklama.
-- **Takvim/ay kadranlı hâl denendi, kullanıcı istemedi.** Grup numaraları (01-04) turda yok, çünkü kronolojik sırada gruplar karışıyor.
-- Başlık "Tek yıl, her temas noktası." yerine "140. yılımızı 16 çalışmayla yılın her anında yaşattık." (`BASLIK`); kalem sayısı değişirse 16 da değişmeli.
-- Tarihler kullanıcıdan. MB Müzesi Stuttgart ve Kırmızı Çocuklar Derneği Bağışı: Aralık 2026. OneWeb / CRM "Eylül 2026" teyit bekliyor.
-- Script: `scripts/build360_entegre.py` (`ITEMS`). Yeni şekil kimliği her seferinde en büyük kimlikten hesaplanır.
+- Açılıştaki dört grup listesi kaldırıldı. Halka baştan ortada; 16 kalem kronolojik ve tıklamasız, 0,65 sn arayla açılır (`STEP`), ad + tarih ortada, sonda "360° İLETİŞİM". Yaklaşık 13 sn.
+- Başlık "Tek yıl, her temas noktası." kalıyor. **Yeni başlık/metin önerirken önce sor, onaysız slayta koyma.**
+- Adlar (kullanıcı): "140. Yıla Özel %14 En Yakıt Şarj İndirimi", "Çalışanlarımıza Özel 140. Yıl Kutlaması". BEKLEYEN: "C 200 4MATIC 140th Year Edition" yerine "140. Yıla Özel C-Serisi…" için seçim.
+- Takvim/ay kadranlı hâl denendi, kullanıcı istemedi. OneWeb / CRM "Eylül 2026" teyit bekliyor.
+- Script: `scripts/build360_entegre.py` (`ITEMS`).
+
+### Sunum hızı (24 Aralık 2026)
+
+- Zaman kısıtı nedeniyle akış serileştirildi: `scripts/hizlandir.py` zincirin SON adımıdır (slayt geçişi 0,4 sn; slayt başına katsayı `HIZ`). 3. slaydın son 2026 sekansı `build_inovasyon.py`, 4. slayt `build_2026.py` içinde ayarlı.
+- Sıra: entegre -> inovasyon -> 2026 -> manifesto -> basari -> medya -> hizlandir.
 
 ### 6. ve 7. slayt: Neler başardık (23 Aralık 2026)
 
