@@ -47,6 +47,7 @@ Bu not yeni bir sohbette işe kaldığımız yerden devam etmek için yazıldı.
 - Açılış: halka solda + dört grup listesi sağda (çizgiler başlıkların altında; 2. grup "Marka Deneyimi & Kurumsal Sosyal Sorumluluk"). 1. tıklama: listeler çekilir, halka ortaya kayar (0°).
 - Sonraki 16 tıklama: kronolojik kalemler, halka her seferinde eşit pay (22,5°) döner, ad ve altında tarih ortada. Toplam 17 tıklama.
 - **Takvim/ay kadranlı hâl denendi, kullanıcı istemedi.** Grup numaraları (01-04) turda yok, çünkü kronolojik sırada gruplar karışıyor.
+- Başlık "Tek yıl, her temas noktası." yerine "140. yılımızı 16 çalışmayla yılın her anında yaşattık." (`BASLIK`); kalem sayısı değişirse 16 da değişmeli.
 - Tarihler kullanıcıdan. MB Müzesi Stuttgart ve Kırmızı Çocuklar Derneği Bağışı: Aralık 2026. OneWeb / CRM "Eylül 2026" teyit bekliyor.
 - Script: `scripts/build360_entegre.py` (`ITEMS`). Yeni şekil kimliği her seferinde en büyük kimlikten hesaplanır.
 

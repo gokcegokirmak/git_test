@@ -46,6 +46,7 @@ ITEMS = [
     ('Açıkhava', 'Yıl boyunca', 'acikhava.jpg', (.7, 4.85, 1.5, 2.1), .5),
 ]
 YENI_AD = {'140 Year Festival': 'The 140 Festival'}
+BASLIK = ('140. yılımızı 16 çalışmayla', 'yılın her anında yaşattık.')
 CIKAN = ('Müşteri & Acente Etkinlikleri', 'Sanat İş Birliği')     # kullanıcı isteğiyle turdan ve son listeden çıktı
 SEQ = [('Connector 34', 'TextBox 35'), ('Connector 40', 'TextBox 41'), ('Connector 46', 'TextBox 47'),
        ('Connector 52', 'TextBox 53')]          # (çizgi, numara)
@@ -86,6 +87,20 @@ def main(src, dst):
         if sh.has_text_frame:
             for t in sh._element.iter(qn('a:t')):
                 t.text = t.text.replace('İLETIŞIM', 'İLETİŞİM').replace('STRATEJISI', 'STRATEJİSİ')
+
+    # başlık: iki satır, 2. satır italik (6 ve 7. slaytın başlık düzeni)
+    tb = by['Başlık'].text_frame
+    p1 = tb.paragraphs[0]._p; p2 = copy.deepcopy(p1)
+    r1, r2 = p1.findall(qn('a:r')), p2.findall(qn('a:r'))
+    assert len(r1) == 2, len(r1)
+    p1.remove(r1[1]); p2.remove(r2[0]); p1.addnext(p2)
+    for q, t in ((r1[0], BASLIK[0]), (r2[1], BASLIK[1])):
+        q.find(qn('a:t')).text = t; q.find(qn('a:rPr')).set('sz', '3000')
+    for q in (p1, p2):
+        ls = q.find('.//' + qn('a:lnSpc') + '/' + qn('a:spcPct'))
+        if ls is not None:
+            ls.set('val', '95000')
+    by['Başlık'].top, by['Başlık'].height = I(.76), I(1.0)
 
     n = 0
     for sh in s.shapes:
