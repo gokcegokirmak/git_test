@@ -6,9 +6,8 @@ from lxml import etree
 from pptx import Presentation
 P = '{http://schemas.openxmlformats.org/presentationml/2006/main}'
 GECIS = 400                                       # slaytlar arası geçiş (ms)
-# slayt: süre katsayısı (1 = script'teki süre). 4 ve 5 kendi scriptlerinde ayarlı; 3'ün son tıklaması da (build_inovasyon)
-HIZ = {1: .7, 2: .65, 3: .8, 6: .7, 7: .75, 8: .85, 9: .7}
-SON_GRUP_HARIC = {3}
+# slayt: süre katsayısı (1 = script'teki süre). 3, 4 ve 5 kendi scriptlerinde ayarlı
+HIZ = {1: .7, 2: .65, 6: .7, 7: .75, 8: .85, 9: .7}
 TR = ('<mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">'
       '<mc:Choice xmlns:p14="http://schemas.microsoft.com/office/powerpoint/2010/main" Requires="p14"><p:transition spd="med" p14:dur="%d"><p:fade/></p:transition></mc:Choice>'
       '<mc:Fallback><p:transition spd="fast"><p:fade/></p:transition></mc:Fallback></mc:AlternateContent>' % GECIS)
@@ -38,7 +37,7 @@ def main(src, dst):
         if n in HIZ:
             seq = [c for c in e.iter(P + 'cTn') if c.get('nodeType') == 'mainSeq'][0].find(P + 'childTnLst')
             g = list(seq)
-            for par in g[:-1] if n in SON_GRUP_HARIC else g:
+            for par in g:
                 olcekle(par, HIZ[n])
             nt = s.notes_slide.notes_text_frame              # notlardaki saniyeler de güncellensin
             nt.text = re.sub(r'(\d+)(?=\. saniye)', lambda q: str(round(int(q[1]) * HIZ[n])), nt.text)

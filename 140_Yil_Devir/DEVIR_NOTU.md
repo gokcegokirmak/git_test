@@ -42,6 +42,13 @@ Bu not yeni bir sohbette işe kaldığımız yerden devam etmek için yazıldı.
 - Başlıklar kullanıcıdan: 1888 "Tarihteki en uzun…", 1926 "100 yıl önce Mercedes-Benz markası işte böyle doğdu.", 1978 "Tarihte ilk kez…".
 - 4. slaytta alttaki "29 Ocak 1886…" notu silindi. Mesaj: "Bu tarihi yılı, 360 derece kurguladığımız kapsamlı iletişim çalışmalarımızla 1000 paydaşımızla birlikte anlatmayı başardık!"
 
+### 3. slayt: tek sayfa (24 Aralık 2026, önceki 3. slayt kurgusunun yerine geçer)
+
+- Kullanıcı isteği: hepsi tek sayfada, her tıklamada bir yıl gelsin, görseller oynasın, daha seri olsun. Ortada zaman çizgisi; yıllar sırayla üstüne/altına yerleşir ve kalır (yıl ~0,65 sn'de oturur). Görseller sonra hafifçe nefes alır.
+- 1886 kendiliğinden, 8 tıklama yıllar, 9. tıklama 2026 (noktadan büyür, ~1,2 sn). 2024-2025 sayacı kalktı.
+- Ekranda yıl + başlık var; açıklama paragrafları konuşmacı notunda (`SCENES`). Metinler değişmedi.
+- Kırpma oranları `SCENES`, kenar yumuşatma `YUMUSAK`. `hizlandir.py` 3. slayda dokunmaz.
+
 ### 5. slayt: 360° tur, TIKLAMASIZ (24 Aralık 2026, önceki tur notlarının yerine geçer)
 
 - Açılıştaki dört grup listesi kaldırıldı. Halka baştan ortada; 16 kalem kronolojik ve tıklamasız, 0,65 sn arayla açılır (`STEP`), ad + tarih ortada, sonda "360° İLETİŞİM". Yaklaşık 13 sn.
@@ -52,7 +59,7 @@ Bu not yeni bir sohbette işe kaldığımız yerden devam etmek için yazıldı.
 
 ### Sunum hızı (24 Aralık 2026)
 
-- Zaman kısıtı nedeniyle akış serileştirildi: `scripts/hizlandir.py` zincirin SON adımıdır (slayt geçişi 0,4 sn; slayt başına katsayı `HIZ`). 3. slaydın son 2026 sekansı `build_inovasyon.py`, 4. slayt `build_2026.py` içinde ayarlı.
+- Zaman kısıtı nedeniyle akış serileştirildi: `scripts/hizlandir.py` zincirin SON adımıdır (slayt geçişi 0,4 sn; slayt başına katsayı `HIZ`). 3. slayt `build_inovasyon.py`, 4. slayt `build_2026.py` içinde ayarlı.
 - Sıra: entegre -> inovasyon -> 2026 -> manifesto -> basari -> medya -> hizlandir.
 
 ### 6. ve 7. slayt: Neler başardık (23 Aralık 2026)
