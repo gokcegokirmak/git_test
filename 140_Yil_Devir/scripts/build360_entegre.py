@@ -157,21 +157,6 @@ def kur(s, tip):
     tl.fade_in(by['TextBox 31'].shape_id, 150, 450, text=True)
     out = lambda u: (1 - clamp((u - 150) / 650)) ** 3
     keys = [150 + 65 * i for i in range(1, 10)]
-    # halkanın üstünde sürekli dolaşan kısa ışık yayı
-    isik = copy.deepcopy(by['Grup yayı 01']._element)
-    c = isik.nvSpPr.cNvPr; c.set('id', str(max(int(q.get('id')) for q in s._element.iter() if str(q.tag).endswith('}cNvPr')) + 1)); c.set('name', 'Dolaşan ışık')
-    for gd, v in zip(isik.spPr.iter(qn('a:gd')), (0, 16)):
-        gd.set('fmla', f'val {(v - 90) % 360 * 60000}')
-    ln = isik.spPr.find(qn('a:ln')); ln.set('w', str(int(ln.get('w')) * 2))
-    ef = isik.spPr.find(qn('a:effectLst'))
-    if ef is not None:
-        isik.spPr.remove(ef)
-    ef = etree.Element(qn('a:effectLst')); ln.addnext(ef)
-    gl = etree.SubElement(ef, qn('a:glow')); gl.set('rad', str(int(Pt(7))))
-    q = etree.SubElement(gl, qn('a:srgbClr')); q.set('val', 'FFFFFF'); etree.SubElement(q, qn('a:alpha')).set('val', '35000')
-    by['Grup yayı 04']._element.addnext(isik)
-    tl.fade_in(c.get('id'), 700, 400); tl.spin(c.get('id'), 700, 9000)
-
     h = d['h']
     for i, (name, photo, box, focus) in enumerate(ITEMS):
         sag = i < N // 2; row = i if sag else N - 1 - i
