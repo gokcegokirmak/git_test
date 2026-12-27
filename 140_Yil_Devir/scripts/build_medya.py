@@ -56,7 +56,7 @@ def serpistir(ana, ek):
     return out
 
 
-START, GAP0, GAP1, FLY = 2400, 330, 125, 480      # ilk iniş, aralık baştan sona hızlanır, uçuş süresi
+START, GAP0, GAP1, FLY = 1150, 125, 55, 320      # ilk iniş, aralık baştan sona hızlanır, uçuş süresi
 # final yağmuru: aynı küpürler ilk kolajın üstüne makineli tüfek hızında yeniden iner
 RAIN = [
     ('yildizi-parliyor', 2.3, 2.2, 6), ('turkiye-yollarinda', 10.9, 2.4, -7), ('her-detayi-kusursuz', 6.4, 6.1, -4), ('cok-iddiali', 11.4, 6.1, 8),
@@ -66,7 +66,7 @@ RAIN = [
     ('elektrikli-dogu-ekspresi', 9.8, 3.1, 6), ('cok-iddiali', 4.4, 1.1, -5), ('ajansoto', 10.8, .8, -4), ('turkiye-yollarinda', 2.3, 5.6, 5),
     ('gelecege-yolculuk', 11.4, 5.1, 6), ('bir-yildizin-yolculugu', 8.9, 4.4, -5), ('icadin-140-yili', 4.5, 4.9, -7), ('gorkemli-lansman', 6.6, 3.7, -3),
 ]
-RG0, RG1, RFLY = 150, 65, 300                     # yağmurun aralığı (baş, son) ve uçuş süresi
+RG0, RG1, RFLY = 55, 32, 220                     # yağmurun aralığı (baş, son) ve uçuş süresi
 
 
 def path(tl, spid, start, fly, gather, gdur, fade, off, dx, dy):
@@ -127,12 +127,12 @@ def main(src, dst):
     ts, t = [], START
     for k in range(n):
         ts.append(round(t)); t += GAP0 + (GAP1 - GAP0) * min(1, (k + 1) / (n * .6)) ** .7
-    ts[-1] += 260
-    rs, t = [], ts[-1] + FLY + 350                # yağmurun iniş zamanları
+    ts[-1] += 90
+    rs, t = [], ts[-1] + FLY + 60                # yağmurun iniş zamanları
     for k in range(len(rainy)):
         rs.append(round(t)); t += RG0 + (RG1 - RG0) * min(1, k / 10)
-    rs[-1] += 160
-    BACK = rs[-1] + RFLY + 750                    # kolajın geri çekilmesi
+    rs[-1] += 70
+    BACK = rs[-1] + RFLY + 300                    # kolajın geri çekilmesi
     # küpür kaydı: dosya, x, y, açı, yön, iniş, uçuş, yağmur mu
     ALL = [(*c, t, FLY, False) for c, t in zip(clips, ts)]
     ALL += [(f, x, y, a, (k * 137) % 360, t, RFLY, True) for k, ((f, x, y, a), t) in enumerate(zip(rainy, rs))]
@@ -162,7 +162,7 @@ def main(src, dst):
     nums, labs, lines = [], [], []
     for (lb, val, dec, unit), y in zip(KPIS, (2.38, 4.5)):
         lines.append(rect(s, X, y, CW, .012, WHITE, alpha=55, name=f'Çizgi {lb.title()}'))
-        fr = frames(val, dec); seq = []
+        fr = frames(val, dec, 18); seq = []
         for k, v in enumerate(fr):
             tb = textbox(s, X, y + .1 + (0 if k == len(fr) - 1 else PARK), SW - X, 1.3, [[(v, {}), (' ' + unit, {'size': 44})]], 102, font=SERIF, color=WHITE,
                          anchor='m', name=f'{lb.title()} {k}')
@@ -172,38 +172,38 @@ def main(src, dst):
 
     # ---------- animasyon
     up = lambda u: -PARK + .22 * (1 - out3(u))
-    tl.fx(o1.shape_id, 500, 1000, text=True, fade=800, y=up)
-    tl.fx(o2.shape_id, 1350, 1000, text=True, fade=800, y=up)
+    tl.fx(o1.shape_id, 100, 550, text=True, fade=400, y=up)
+    tl.fx(o2.shape_id, 350, 550, text=True, fade=400, y=up)
     for o in (o1, o2):
-        tl.leave(o.shape_id, ts[3], 450, text=True, y=lambda u: -PARK)
+        tl.leave(o.shape_id, ts[4], 300, text=True, y=lambda u: -PARK)
     for k, ((p, th, off), (_, cx, cy, a, ang, t, fly, rain)) in enumerate(zip(shapes, ALL)):
         r = math.radians(ang)
-        path(tl, p.shape_id, t, fly, BACK + 9 * k, 1500, 80 if rain else 160, off, 5.2 * math.cos(r), 4.2 * math.sin(r))
+        path(tl, p.shape_id, t, fly, BACK + 3 * k, 800, 60 if rain else 110, off, 5.2 * math.cos(r), 4.2 * math.sin(r))
         tilt(tl, p.shape_id, t, fly, -th)
     for t, d in dims:
-        tl.fx(d.shape_id, t, 700, fade=700, y=lambda u: -PARK)
-        tl.leave(d.shape_id, BACK, 700, y=lambda u: -PARK)
+        tl.fx(d.shape_id, t, 350, fade=350, y=lambda u: -PARK)
+        tl.leave(d.shape_id, BACK, 400, y=lambda u: -PARK)
     tl.play_video(mv.shape_id, VID)
-    tl.fade_in(studio.shape_id, BACK, 1300)
-    K0 = BACK + 1350
-    tl.fade_in(ey.shape_id, K0, 800, text=True)
-    tl.fade_up(hd.shape_id, K0 + 100, 1000, .03, text=True)
+    tl.fade_in(studio.shape_id, BACK, 700)
+    K0 = BACK + 550
+    tl.fade_in(ey.shape_id, K0, 450, text=True)
+    tl.fade_up(hd.shape_id, K0 + 50, 550, .03, text=True)
     for i, (seq, lb) in enumerate(zip(nums, labs)):
-        t0, m, D = K0 + 450 + 600 * i, len(seq), 2300
-        at = [round(t0 + (0 if k == 0 else 350 + (D - 350) * k / (m - 1))) for k in range(m)]
+        t0, m, D = K0 + 200 + 200 * i, len(seq), 1200
+        at = [round(t0 + (0 if k == 0 else 150 + (D - 150) * k / (m - 1))) for k in range(m)]
         for k, tb in enumerate(seq):
             pk = 0 if k == m - 1 else PARK
             if k == 0:
-                tl.fx(tb.shape_id, at[0], 500, text=True, fade=500, y=lambda u: -PARK)
+                tl.fx(tb.shape_id, at[0], 250, text=True, fade=250, y=lambda u: -PARK)
             elif k == m - 1:                      # son değer yerine vurarak oturur
-                tl.fx(tb.shape_id, at[k], 520, text=True, y=lambda u: 0, w=lambda u: 1 + .1 * (1 - out3(u)))
+                tl.fx(tb.shape_id, at[k], 350, text=True, y=lambda u: 0, w=lambda u: 1 + .1 * (1 - out3(u)))
             else:
                 tl.fx(tb.shape_id, at[k], 60, text=True, y=lambda u: -PARK)
             if k < m - 1:
                 tl.disappear(tb.shape_id, at[k + 1], text=True)
-        tl.wipe_in(lines[i].shape_id, t0 - 150, 900, 'left')
-        tl.fade_up(lb.shape_id, t0 + 300, 900, .02, text=True)
-    end = K0 + 3400
+        tl.wipe_in(lines[i].shape_id, t0 - 100, 500, 'left')
+        tl.fade_up(lb.shape_id, t0 + 150, 500, .02, text=True)
+    end = K0 + 1950
     finish(s, tl, 'fade', notes=(f'Kendiliğinden akar. {len(CLIPS)} gazete küpürü ve {len(DIJITAL)} sosyal medya paylaşımı karışık sırayla, giderek hızlanarak üst üste iner, ardından küpürler çok hızlı bir final sekansıyla yeniden yağar (yaklaşık {rs[-1] / 1000 + .3:.0f}. saniyede biter), kolaj solda bir yığına toplanırken '
                                  f'zemin aydınlanır ve sağda iki toplam değer sayarak gelir (yaklaşık {end / 1000:.0f}. saniyede slayt son hâlindedir).'))
     prs.save(dst)

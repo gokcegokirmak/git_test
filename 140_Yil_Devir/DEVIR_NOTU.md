@@ -58,6 +58,7 @@ Bu not yeni bir sohbette işe kaldığımız yerden devam etmek için yazıldı.
 - Halkada dolaşan ışık yayı kaldırıldı: PowerPoint yay parçasını halkanın değil kendi merkezinin etrafında döndürüyor. Yay şekline `spin` verme.
 - Fotoğraflar: Kırmızı Çocuklar = dernek logosu (`kirmizi_logo.png`, e-posta görselinden temizlendi; orijinal vektör gelirse değişsin). Doğu Ekspresi = `dogu_tren.jpg` (glc_film 23,2. sn: araçlar vagonda, arkada tren).
 - 7. slaytın manzaralı video fonu çıktı, yerine koyu araç kolajı (`fon_kolaj.jpg`) ağır ağır kayar.
+- 8. slayt (medya) kullanıcı isteğiyle hızlandı: ~15 sn yerine ~8 sn. Süreler `build_medya.py` içinde (`START, GAP0, GAP1, FLY`, `RG0, RG1, RFLY`); `hizlandir.py` 8'e dokunmaz.
 - **Yeni başlık/metin önerirken önce sor.** BEKLEYEN: "C 200 4MATIC 140th Year Edition" yerine "140. Yıla Özel C-Serisi…" için ad seçimi.
 
 ### Sunum hızı (24 Aralık 2026)
