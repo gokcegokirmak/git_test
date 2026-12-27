@@ -1,7 +1,6 @@
 """2. slayttan sonra 'İnovasyon Yolculuğu' slaytını ekler. Kullanım: python build_inovasyon.py kaynak.pptx cikti.pptx
 Tek sayfa: ortada zaman çizgisi, yıllar sırayla üstüne ve altına yerleşir ve ekranda kalır. 1886 slaytla gelir, HER TIKLAMA bir yıl ekler.
-Son tıklamada sayfa çekilir, 2026 çizginin üstündeki noktadan büyüyerek ortaya gelir.
-Düzenleme görünümünde slayt son hâlinde görünür; büyük 2026 ve sonraki slaydın çizgisi 8 inç altta bekler."""
+2026 finali ve ardındaki eski '2026 / Şimdi sıra bizde' slaytı kullanıcı isteğiyle çıktı: 2023'ten sonraki tıklama 360° slaytını açar."""
 import sys, os
 from io import BytesIO
 import numpy as np
@@ -148,8 +147,11 @@ def main(src, dst):
     s = prs.slides.add_slide(prs.slides[1].slide_layout)
     lst = prs.slides._sldIdLst
     el = lst[-1]; lst.remove(el); lst.insert(2, el)
+    # eski '140 Years of Innovation' (2026) slaytı çıkar
+    k = next(i for i, q in enumerate(prs.slides) if any(z.name == 'Paragraf 1' for z in q.shapes))
+    gone = lst[k]; prs.part.drop_rel(gone.get(qn('r:id'))); lst.remove(gone)
     tl, n = TL(), len(SCENES)
-    cx = [X0 + STEP * i for i in range(n + 1)]                 # duraklar; sonuncusu 2026
+    cx = [X0 + STEP * i for i in range(n)]                     # duraklar
 
     # ---------- şekiller (z sırası: zemin, görseller, çizgi, metin)
     pic(s, f'{IMG}/zemin.jpg', 0, 0, SW, SH, name='Zemin')
@@ -159,7 +161,7 @@ def main(src, dst):
         im._element.nvPicPr.cNvPr.set('descr', yr + ': ' + head.replace('\n', ' '))
         imgs.append(im)
     base = hline(s, X0, MID, SW - 2 * X0, PAPER, .75, alpha=25, name='Zaman çizgisi')
-    segs = [hline(s, cx[i - 1], MID, STEP, PAPER, 1.25, alpha=80, name=f'Çizgi {i}') for i in range(1, n + 1)]
+    segs = [hline(s, cx[i - 1], MID, STEP, PAPER, 1.25, alpha=80, name=f'Çizgi {i}') for i in range(1, n)]
     dots = [rect(s, c - .045, MID - .045, .09, .09, PAPER, shape=MSO_SHAPE.OVAL, name=f'Durak {i + 1}') for i, c in enumerate(cx)]
     ey = label(s, X0, .42, 6, '140 Years of Innovation', color=BODY, size=10, name='Üst etiket')
     texts = []
@@ -168,14 +170,6 @@ def main(src, dst):
         t = [textbox(s, cx[i], r['yr'], 2.3, .55, [[(yr, {})]], 36, font=SERIF, anchor='m', name=f'{yr} yıl'),
              textbox(s, cx[i], r['head'], 2.4, .8, [[(q, {})] for q in a] + [[(b, {'i': True})]], 16, font=SERIF, color=BODY, line=.98, name=f'{yr} başlık')]
         texts.append(t)
-    # sonraki slaydın çizgisi (aynı yerde başlar) ve büyük 2026: oynatılana kadar slaydın altında
-    stops = [xyear(int(a[0])) for a in SCENES] + [xyear(2026)]
-    alt = [hline(s, .78, LINE_Y + PARK, 11.78, PAPER, .75, alpha=25, name='Alt çizgi'),
-           hline(s, .78, LINE_Y + PARK, stops[-1] - .78, PAPER, 1.25, alpha=80, name='Alt çizgi dolu')]
-    alt += [rect(s, c - .04, LINE_Y - .04 + PARK, .08, .08, PAPER, shape=MSO_SHAPE.OVAL, name=f'Alt durak {k + 1}') for k, c in enumerate(stops)]
-    big = big_year(s, 'Büyük 2026')
-    big.top += round(PARK * 914400)
-
     # ---------- animasyon: her yıl ~0,65 sn'de yerine oturur
     tl.fade_in(ey.shape_id, 100, 500, text=True)
     tl.wipe_in(base.shape_id, 100, 700, 'left')
@@ -193,27 +187,9 @@ def main(src, dst):
         for j, t in enumerate(texts[i]):
             tl.fx(t.shape_id, o + 100 + 90 * j, 450, text=True, fade=300, y=lambda u: .14 * (1 - out3(u)))
 
-    # ---------- son tıklama: sayfa çekilir, 2026 noktasından büyüyerek öne çıkar
-    tl.click()
-    tl.wipe_in(segs[-1].shape_id, 0, 260, 'left')
-    tl.fade_in(dots[-1].shape_id, 160, 150)
-    for i in range(n):
-        tl.leave(imgs[i].shape_id, 60 + 20 * i, 260)
-        for t in texts[i]:
-            tl.leave(t.shape_id, 60 + 20 * i, 240, text=True)
-    tl.leave(ey.shape_id, 150, 350, text=True)
-    for q in [base] + segs + dots:
-        tl.leave(q.shape_id, 400, 300)
-    dx, dy = cx[-1] - SW / 2, MID - BIG_CY
-    ease = lambda u: io(u) * .6 + out3(u) * .4
-    tl.fx(big.shape_id, 330, 900, text=True, fade=250, x=lambda u: dx * (1 - ease(u)), y=lambda u: -PARK + dy * (1 - ease(u)),
-          w=lambda u: .14 + .86 * ease(u))
-    for q in alt:
-        tl.fx(q.shape_id, 700, 500, fade=500, y=lambda u: -PARK)
-
     finish(s, tl, 'fade', notes=(
-        f'1886 kendiliğinden gelir. Her tıklama bir yıl ekler, gelenler ekranda kalır. {n}. tıklamada sayfa çekilir, 2026 büyür; '
-        'bir sonraki tıklamada yeni slayt aynı 2026 ile başlar.\n\n' + '\n'.join(f'{a[0]}: {a[4]}' for a in SCENES)))
+        f'1886 kendiliğinden gelir. Her tıklama bir yıl ekler, gelenler ekranda kalır ({n - 1} tıklama). '
+        'Bir sonraki tıklama doğrudan 360° slaytına geçer.\n\n' + '\n'.join(f'{a[0]}: {a[4]}' for a in SCENES)))
     prs.save(dst)
     print('tıklama', len(tl.cuts), 'şekil', len(s.shapes))
 

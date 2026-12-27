@@ -154,10 +154,9 @@ def sahneler(prs, s):
 
 
 def tek_sayfa(prs, s):
-    """Beş proje aynı anda çıkar ve oynar; arkada projelerin görüntülerinden hareketli fon."""
+    """Beş proje aynı anda çıkar ve oynar; arkada ağır ağır kayan araç kolajı."""
     tl, n = TL(), len(ITEMS)
-    bg = s.shapes.add_movie(f'{AS}/fon.mp4', 0, 0, prs.slide_width, prs.slide_height, poster_frame_image=f'{AS}/fon_poster.jpg', mime_type='video/mp4')
-    s._element.remove(s._element.find(qn('p:timing'))); bg.name = 'Hareketli fon'
+    bg = pic(s, f'{AS}/fon_kolaj.jpg', 0, -.17, SW + .6, (SW + .6) * 9 / 16, name='Fon kolaj')   # 2. slayttaki araç kolajı, koyu
     ot = textbox(s, .55, .42, SW - 1.1, 1.05, [[(TITLE[0], {})], [(TITLE[1], {'i': True})]], 30, font=SERIF, color=WHITE, line=.95, name='Başlık')
     W, GAP = 2.3, (SW - 1.1 - 5 * 2.3) / 4
     KARE = ['kare_kamp', 'kare_glc', 'kare_melis', 'kare_c200.jpg', 'kare_en_yakit.jpg']
@@ -176,7 +175,7 @@ def tek_sayfa(prs, s):
                                name=f'KPI {i + 1}.{j + 1} {q}') for q, v in enumerate(fr)])
             a.append(textbox(s, x + 1.05, y, W - 1.05, .4, [[(k[4], {})]], 10, font=SANS_R, color=WHITE, align='r', anchor='m', name=f'KPI etiket {i + 1}.{j + 1}'))
         cols.append((m, a, ln, ks))
-    tl.play_video(bg.shape_id, 30000); tl.video_loop.append(bg.shape_id)
+    tl.move(bg.shape_id, 0, 16000, -.04, 0, loop=True, autorev=True, accel=40000, decel=40000)
     tl.fx(ot.shape_id, 300, 900, text=True, fade=700, y=rise)
     for (m, a, ln, ks), it in zip(cols, ITEMS):              # hepsi aynı anda
         tl.fade_in(m.shape_id, 700, 800)
@@ -187,7 +186,7 @@ def tek_sayfa(prs, s):
         tl.wipe_in(ln.shape_id, 1200, 800, 'left')
         for seq in ks:
             count(tl, seq, 1300, 1900)
-    finish(s, tl, 'fade', notes='Tıklama gerekmez: beş proje aynı anda çıkar, videolar ve fon sessiz döner, rakamlar birlikte sayar.')
+    finish(s, tl, 'fade', notes='Tıklama gerekmez: beş proje aynı anda çıkar, videolar sessiz döner, rakamlar birlikte sayar.')
 
 
 def main(src, dst):

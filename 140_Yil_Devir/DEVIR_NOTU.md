@@ -45,22 +45,23 @@ Bu not yeni bir sohbette işe kaldığımız yerden devam etmek için yazıldı.
 ### 3. slayt: tek sayfa (24 Aralık 2026, önceki 3. slayt kurgusunun yerine geçer)
 
 - Kullanıcı isteği: hepsi tek sayfada, her tıklamada bir yıl gelsin, görseller oynasın, daha seri olsun. Ortada zaman çizgisi; yıllar sırayla üstüne/altına yerleşir ve kalır (yıl ~0,65 sn'de oturur). Görseller sonra hafifçe nefes alır.
-- 1886 kendiliğinden, 8 tıklama yıllar, 9. tıklama 2026 (noktadan büyür, ~1,2 sn). 2024-2025 sayacı kalktı.
+- 1886 kendiliğinden, 8 tıklama yıllar, 9. tıklama sonraki slayta geçer.
 - Ekranda yıl + başlık var; açıklama paragrafları konuşmacı notunda (`SCENES`). Metinler değişmedi.
 - Kırpma oranları `SCENES`, kenar yumuşatma `YUMUSAK`. `hizlandir.py` 3. slayda dokunmaz.
 
-### 5. slayt: 360° tur, TIKLAMASIZ (24 Aralık 2026, önceki tur notlarının yerine geçer)
+### 27 Aralık 2026 değişiklikleri (öncekilerin yerine geçer)
 
-- Açılıştaki dört grup listesi kaldırıldı. Halka baştan ortada; 16 kalem kronolojik ve tıklamasız, 0,65 sn arayla açılır (`STEP`), ad + tarih ortada, sonda "360° İLETİŞİM". Yaklaşık 13 sn.
-- Başlık "Tek yıl, her temas noktası." kalıyor. **Yeni başlık/metin önerirken önce sor, onaysız slayta koyma.**
-- Adlar (kullanıcı): "140. Yıla Özel %14 En Yakıt Şarj İndirimi", "Çalışanlarımıza Özel 140. Yıl Kutlaması". BEKLEYEN: "C 200 4MATIC 140th Year Edition" yerine "140. Yıla Özel C-Serisi…" için seçim.
-- Takvim/ay kadranlı hâl denendi, kullanıcı istemedi. OneWeb / CRM "Eylül 2026" teyit bekliyor.
-- Script: `scripts/build360_entegre.py` (`ITEMS`).
+- **2026 finali ve "2026 / Şimdi sıra bizde / 1000 paydaş" slaytı çıktı** (kullanıcı: hantal). 2023'ten sonraki tıklama doğrudan 360° slaytını açar. `build_2026.py` zincirde yok, dosya geri dönüş için duruyor.
+- Sıra: 1 kapak, 2 manifesto, 3 inovasyon, **4 360° fotoğraflı, 5 360° fotoğrafsız** (kullanıcı ikisinden birini seçecek, diğeri silinecek), 6-7 neler başardık, 8 medya, 9 teşekkürler.
+- 360°: tıklama yok, tarih yok, sayfa ~1 sn'de bütünüyle açılır. 16 kalem halkanın çevresinde, ortada video + "360° İLETİŞİM". Script `build360_entegre.py` (`ITEMS`, `DUZEN`).
+- Fotoğraflar: Kırmızı Çocuklar = dernek logosu (`kirmizi_logo.png`, e-posta görselinden temizlendi; orijinal vektör gelirse değişsin). Doğu Ekspresi = `dogu_tren.jpg` (glc_film 23,2. sn: araçlar vagonda, arkada tren).
+- 7. slaytın manzaralı video fonu çıktı, yerine koyu araç kolajı (`fon_kolaj.jpg`) ağır ağır kayar.
+- **Yeni başlık/metin önerirken önce sor.** BEKLEYEN: "C 200 4MATIC 140th Year Edition" yerine "140. Yıla Özel C-Serisi…" için ad seçimi.
 
 ### Sunum hızı (24 Aralık 2026)
 
-- Zaman kısıtı nedeniyle akış serileştirildi: `scripts/hizlandir.py` zincirin SON adımıdır (slayt geçişi 0,4 sn; slayt başına katsayı `HIZ`). 3. slayt `build_inovasyon.py`, 4. slayt `build_2026.py` içinde ayarlı.
-- Sıra: entegre -> inovasyon -> 2026 -> manifesto -> basari -> medya -> hizlandir.
+- Zaman kısıtı nedeniyle akış serileştirildi: `scripts/hizlandir.py` zincirin SON adımıdır (slayt geçişi 0,4 sn; slayt başına katsayı `HIZ`). 3, 4 ve 5. slaytlar kendi scriptlerinde ayarlı.
+- Sıra: entegre -> inovasyon -> manifesto -> basari -> medya -> hizlandir.
 
 ### 6. ve 7. slayt: Neler başardık (23 Aralık 2026)
 
