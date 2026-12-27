@@ -54,6 +54,7 @@ Bu not yeni bir sohbette işe kaldığımız yerden devam etmek için yazıldı.
 - **2026 finali ve "2026 / Şimdi sıra bizde / 1000 paydaş" slaytı çıktı** (kullanıcı: hantal). 2023'ten sonraki tıklama doğrudan 360° slaytını açar. `build_2026.py` zincirde yok, dosya geri dönüş için duruyor.
 - Sıra: 1 kapak, 2 manifesto, 3 inovasyon, **4 360° fotoğraflı, 5 360° fotoğrafsız** (kullanıcı ikisinden birini seçecek, diğeri silinecek), 6-7 neler başardık, 8 medya, 9 teşekkürler.
 - 360°: tıklama yok, tarih yok, sayfa ~1 sn'de bütünüyle açılır. 16 kalem halkanın çevresinde, ortada video + "360° İLETİŞİM". Script `build360_entegre.py` (`ITEMS`, `DUZEN`).
+- Kalemler tek satır (A'da yalnız uzun beş ad iki satır, `IKI_SATIR`), noktadan ince kılavuz çizgiyle bağlı: kullanıcı iki satırlı sıkışık hâli "paragraf gibi" bulup beğenmedi.
 - Halkada dolaşan ışık yayı kaldırıldı: PowerPoint yay parçasını halkanın değil kendi merkezinin etrafında döndürüyor. Yay şekline `spin` verme.
 - Fotoğraflar: Kırmızı Çocuklar = dernek logosu (`kirmizi_logo.png`, e-posta görselinden temizlendi; orijinal vektör gelirse değişsin). Doğu Ekspresi = `dogu_tren.jpg` (glc_film 23,2. sn: araçlar vagonda, arkada tren).
 - 7. slaytın manzaralı video fonu çıktı, yerine koyu araç kolajı (`fon_kolaj.jpg`) ağır ağır kayar.

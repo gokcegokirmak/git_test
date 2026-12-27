@@ -18,14 +18,14 @@ TX = SW / 2
 WHITE, INK = RGBColor(255, 255, 255), RGBColor(0x0B, 0x0D, 0x10)
 # (ad, foto, A'daki kutu (x, y, w, h), yatay odak). Sıra kronolojik; halkanın tepesinden saat yönünde: ilk 8 sağda, son 8 solda aşağıdan yukarı
 ITEMS = [
-    ('S-Serisi\nDünya Prömiyeri', 'sclass.jpg', (9.05, .45, 1.9, 1.3), .5),
-    ('Çalışanlarımıza Özel\n140. Yıl Kutlaması', 'sirket.jpg', (11.03, .45, 1.9, 1.3), .5),
-    ('140. Yıl\nDoğu Ekspresi', 'dogu_tren.jpg', (10.05, 1.83, 2.88, 1.75), 1),
+    ('S-Serisi\nDünya Prömiyeri', 'sclass.jpg', (9.35, .45, 1.75, 1.3), .5),
+    ('Çalışanlarımıza Özel\n140. Yıl Kutlaması', 'sirket.jpg', (11.18, .45, 1.75, 1.3), .5),
+    ('140. Yıl\nDoğu Ekspresi', 'dogu_tren.jpg', (10.33, 1.83, 2.6, 1.75), 1),
     ('C 200 4MATIC\n140th Year Edition', 'c200.jpg', (10.61, 3.66, 1.12, 1.55), .55),
     ('140. Yıla Özel %14\nEn Yakıt Şarj İndirimi', 'en_yakit.jpg', (11.81, 3.66, 1.12, 1.55), .1),
-    ('140 Years.\n140 Places.', 'places.jpg', (10.05, 5.29, 1.4, 1.75), .55),
-    ('İç İletişim', 'iciletisim.jpg', (11.53, 5.29, 1.4, .84), .5),
-    ('Klasik Araç\nSergileme', 'klasik.jpg', (11.53, 6.2, 1.4, .84), .5),
+    ('140 Years.\n140 Places.', 'places.jpg', (10.33, 5.29, 1.26, 1.75), .55),
+    ('İç İletişim', 'iciletisim.jpg', (11.67, 5.29, 1.26, .84), .5),
+    ('Klasik Araç\nSergileme', 'klasik.jpg', (11.67, 6.2, 1.26, .84), .5),
     ('OneWeb / CRM', 'oneweb.jpg', (2.63, 5.75, 1.3, 1.29), .95),                     # temsili
     ('The 140\nFestival', 'festival.jpg', (.4, 5.75, 2.15, 1.29), .5),
     ('MB Müzesi\nStuttgart', 'muze.jpg', (1.72, 4.42, 1.23, 1.25), .5),
@@ -37,8 +37,10 @@ ITEMS = [
 ]
 N = len(ITEMS)
 # halka yarıçapı, merkez y, yazıların uzak durduğu yarıçap, satır aralığı, yazı kutusu, punto, İLETİŞİM puntosu, duvar karartması (%)
-DUZEN = {'A': dict(r=1.42, cy=4.2, rl=1.80, dy=.625, h=.44, pt=15, il=13, veil=70),
-         'B': dict(r=1.95, cy=4.25, rl=2.46, dy=.73, h=.60, pt=20, il=17, veil=66)}
+DUZEN = {'A': dict(r=1.42, cy=4.2, rl=1.80, dy=.70, h=.44, pt=14, il=13, veil=70),
+         'B': dict(r=1.95, cy=4.25, rl=2.5, dy=.74, h=.32, pt=18, il=17, veil=66)}
+# A'da yer dar: yalnız bu uzun adlar iki satır kalır. B'de hepsi tek satır (kullanıcı: iki satırlılar paragraf gibi okunuyor)
+IKI_SATIR = ('Çalışanlarımıza', 'C 200', '140. Yıla Özel', 'Kırmızı', 'Dijital')
 SIL = ('Grup 0', 'Grup listesi', 'Grup no', 'Liste arkası', 'Connector')
 clamp = lambda v: max(0.0, min(1.0, v))
 
@@ -158,16 +160,24 @@ def kur(s, tip):
     out = lambda u: (1 - clamp((u - 150) / 650)) ** 3
     keys = [150 + 65 * i for i in range(1, 10)]
     h = d['h']
+    halka_ustu = by['360']._element                       # kılavuzlar yazıların altında, halkanın üstünde
     for i, (name, photo, box, focus) in enumerate(ITEMS):
         sag = i < N // 2; row = i if sag else N - 1 - i
         dy = (row - 3.5) * d['dy']; sg = 1 if sag else -1
         yk = max(abs(dy) - h / 2, 0)                      # yazının halkaya en yakın kenarı dış halkanın dışında kalır
-        x = max(math.sqrt(max(d['rl'] ** 2 - yk ** 2, 0)), .3)
+        x = max(math.sqrt(max(d['rl'] ** 2 - yk ** 2, 0)) + .12, .5)
         nx, ny = x / math.hypot(x, dy), dy / math.hypot(x, dy)
         dot = rect(s, TX + sg * R * nx - .04, CY + R * ny - .04, .08, .08, WHITE, shape=MSO_SHAPE.OVAL, name=f'Durak {i + 1:02d}')
         tl.fade_in(dot.shape_id, 250, 350)
-        w = 2.3 if tip == 'A' else 3.6
-        tb = textbox(s, TX + x if sag else TX - x - w, CY + dy - h / 2, w, h, [[(t, {})] for t in name.split('\n')], d['pt'], font=SERIF, color=WHITE,
+        # noktadan yazıya ince kılavuz: her kalem ayrı okunur
+        cn = s.shapes.add_connector(1, I(TX + sg * (R * nx + .04)), I(CY + R * ny), I(TX + sg * (x - .09)), I(CY + dy))
+        cn.name = f'Kılavuz {i + 1:02d}'; cn.line.color.rgb = WHITE; cn.line.width = Pt(.75)
+        etree.SubElement(cn.line._ln.find(qn('a:solidFill'))[0], qn('a:alpha')).set('val', '55000')
+        halka_ustu.addprevious(cn._element)
+        tl.fade_in(cn.shape_id, 350, 400)
+        w = 2.3 if tip == 'A' else 3.95
+        sat = name.split('\n') if tip == 'A' and name.startswith(IKI_SATIR) else [name.replace('\n', ' ')]
+        tb = textbox(s, TX + x if sag else TX - x - w, CY + dy - h / 2, w, h, [[(t, {})] for t in sat], d['pt'], font=SERIF, color=WHITE,
                      align='l' if sag else 'r', anchor='m', line=.92, name=f'Kalem {i + 1:02d}')
         tl.effect(tb.shape_id, 150, 650, text=True, filt='fade', fdur=450, keys=keys, fx=lambda u, a=sg * nx: -.3 * a * out(u), fy=lambda u, a=ny: -.3 * a * out(u))
         if tip == 'A':
