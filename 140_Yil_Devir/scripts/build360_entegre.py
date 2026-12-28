@@ -20,7 +20,7 @@ WHITE, INK = RGBColor(255, 255, 255), RGBColor(0x0B, 0x0D, 0x10)
 ITEMS = [
     ('S-Serisi\nDünya Prömiyeri', 'sclass.jpg', (9.35, 0.45, 1.75, 1.25), .5),
     ('Çalışanlarımıza Özel\n140. Yıl Kutlaması', 'sirket.jpg', (11.18, 0.45, 1.75, 1.25), .5),
-    ('140. Yıl\nDoğu Ekspresi', 'dogu_viraj.jpg', (10.33, 1.78, 2.6, 1.4), 1),
+    ('140. Yıl\nDoğu Ekspresi', 'dogu_gece.jpg', (10.33, 1.78, 2.6, 1.4), 1),
     ('C 200 4MATIC\n140th Year Edition', 'c200.jpg', (10.33, 3.26, 1.2, 1.235), .55),
     ('140. Yıla Özel %14\nEn Yakıt Şarj İndirimi', 'en_yakit.jpg', (10.33, 4.575, 1.2, 1.235), .1),
     ('140 Years.\n140 Places.', 'places.jpg', (10.45, 5.89, 1.24, 1.15), .55),
