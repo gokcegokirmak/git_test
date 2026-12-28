@@ -1,5 +1,5 @@
 """'Neler başardık' slaytları (eski 6. slaytın yerine üç slayt). Kullanım: python build_basari.py kaynak.pptx cikti.pptx
-6: her tıklamada bir proje büyük sahnede. 7: beş proje tek sayfada. 8: yalnız ilk üç proje, büyük dama düzeni. 7 ve 8 birbirinin alternatifi.
+6: her tıklamada bir proje büyük sahnede. 7: beş proje tek sayfada. 8: yalnız ilk üç proje, üç eş kart. 7 ve 8 birbirinin alternatifi.
 Fonlar ve kare videolar basari_medya.py ile üretilir."""
 import sys, os
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
@@ -201,34 +201,37 @@ def tek_sayfa(prs, s):
 
 
 def uc_proje(prs, s):
-    """Yalnız ilk üç proje: geniş, dama düzeni. Kenar sütunlarda görsel üstte, ortada altta; büyük rakamlar."""
+    """Yalnız ilk üç proje: üç eş kart. Her kart aynı sırada okunur (görsel, ad, başlık, açıklama, rakamlar) ve kendi çerçevesiyle ayrılır."""
     tl = TL()
     kolaj_fon(tl, s)
-    MX, W, Y0, H = .7, 3.7, 1.72, 5.3
-    GAP = (SW - 2 * MX - 3 * W) / 2; IH = W * 9 / 16
-    ot = textbox(s, MX, .5, SW - 2 * MX, .7, [[(TITLE[0] + ' ', {}), (TITLE[1], {'i': True})]], 32, font=SERIF, color=WHITE, anchor='m', name='Başlık')
+    W, GAP, Y0, H, P = 3.84, .32, 1.45, 5.6, .26
+    MX = (SW - 3 * W - 2 * GAP) / 2; IH = W * 9 / 16
+    ot = textbox(s, MX, .45, SW - 2 * MX, .7, [[(TITLE[0] + ' ', {}), (TITLE[1], {'i': True})]], 32, font=SERIF, color=WHITE, anchor='m', name='Başlık')
     for i, (nm, hd, ds, f, dur, kp) in enumerate(ITEMS[:3]):
-        x = MX + i * (W + GAP); ters = i == 1; t0 = 700 + 180 * i
-        m = media(prs, s, f, dur, x, Y0 + H - IH if ters else Y0, W, IH, f'Görsel {i + 1}: {nm}')
-        y = Y0 - .04 if ters else Y0 + IH + .26
-        a = [textbox(s, x, y, W, .28, [[(nm, {})]], 13, font=SANS_R, color=WHITE, name=f'Proje {i + 1}'),
-             textbox(s, x, y + .34, W, .8, [[(hd, {'i': True})]], 23, font=SERIF, color=WHITE, line=.98, name=f'Proje başlık {i + 1}'),
-             textbox(s, x, y + 1.22, W, .72, [[(ds, {})]], 11.5, font=SANS, color=WHITE, line=1.08, name=f'Proje açıklama {i + 1}')]
-        ln = rect(s, x, y + 2.08, W, .012, WHITE, alpha=60, name=f'Çizgi {i + 1}')
-        tl.fade_in(m.shape_id, t0, 800)
+        x = MX + i * (W + GAP); t0 = 600 + 200 * i; tx, tw = x + P, W - 2 * P
+        kart = rect(s, x, Y0, W, H, RGBColor(0x0B, 0x0D, 0x10), alpha=72, name=f'Kart {i + 1}')
+        kart.line.color.rgb = WHITE; kart.line.width = 9525
+        etree.SubElement(kart.line._ln.find(qn('a:solidFill'))[0], qn('a:alpha')).set('val', '45000')
+        m = media(prs, s, f, dur, x, Y0, W, IH, f'Görsel {i + 1}: {nm}')
+        m.line.fill.background()
+        y = Y0 + IH
+        a = [textbox(s, tx, y + .2, tw, .26, [[(nm, {})]], 12.5, font=SANS_R, color=WHITE, name=f'Proje {i + 1}'),
+             textbox(s, tx, y + .5, tw, .72, [[(hd, {'i': True})]], 21, font=SERIF, color=WHITE, line=.98, name=f'Proje başlık {i + 1}'),
+             textbox(s, tx, y + 1.34, tw, .75, [[(ds, {})]], 11, font=SANS, color=WHITE, line=1.05, name=f'Proje açıklama {i + 1}')]
+        ln = rect(s, tx, y + 2.26, tw, .012, WHITE, alpha=60, name=f'Çizgi {i + 1}')
+        tl.fade_in(kart.shape_id, t0, 700); tl.fade_in(m.shape_id, t0, 700)
         tl.play_video(m.shape_id, dur, delay=t0); tl.video_loop.append(m.shape_id)
-        tl.wipe_in(ln.shape_id, t0 + 450, 800, 'left')
-        pay = [1.0, 1.0, 1.0] if len(kp) == 3 else [1.0, 1.0]
-        kx = x
+        tl.wipe_in(ln.shape_id, t0 + 400, 800, 'left')
+        kw = tw / len(kp)
         for j, k in enumerate(kp):
-            kw = W * pay[j] / sum(pay)
-            seq = kpi_satir(s, i, j, k, kx, y + 2.16, kw + (.3 if j == len(kp) - 1 else 0), .56, 29 if len(kp) == 3 else 38, 15 if len(kp) == 3 else 19, 'KPI')
-            a.append(textbox(s, kx, y + 2.72, kw, .26, [[(k[4], {})]], 10.5, font=SANS_R, color=WHITE, name=f'KPI etiket {i + 1}.{j + 1}'))
-            count(tl, seq, t0 + 550, 1800); kx += kw
-        for q, b in enumerate(a):
-            tl.fx(b.shape_id, t0 + 200 + 80 * min(q, 3), 900, text=True, fade=700, y=rise)
+            uc = len(kp) == 3
+            seq = kpi_satir(s, i, j, k, tx + j * kw, y + 2.36, kw + (.2 if j == len(kp) - 1 else 0), .56, 28 if uc else 38, 14 if uc else 19, 'KPI')
+            a.append(textbox(s, tx + j * kw, y + 2.94, kw + .05, .26, [[(k[4], {})]], 9.5 if uc else 10.5, font=SANS_R, color=WHITE, name=f'KPI etiket {i + 1}.{j + 1}'))
+            count(tl, seq, t0 + 500, 1800)
+        for q, t in enumerate(a):
+            tl.fx(t.shape_id, t0 + 150 + 80 * min(q, 3), 900, text=True, fade=700, y=rise)
     tl.fx(ot.shape_id, 300, 900, text=True, fade=700, y=rise)
-    finish(s, tl, 'fade', notes='Alternatif 2, ilk üç proje. Tıklama gerekmez: soldan sağa art arda açılır, videolar sessiz döner, rakamlar sayar.')
+    finish(s, tl, 'fade', notes='Alternatif 2, ilk üç proje. Tıklama gerekmez: kartlar soldan sağa art arda açılır, videolar sessiz döner, rakamlar sayar.')
 
 
 def main(src, dst):
