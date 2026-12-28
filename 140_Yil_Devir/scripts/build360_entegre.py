@@ -18,23 +18,27 @@ TX = SW / 2
 WHITE, INK = RGBColor(255, 255, 255), RGBColor(0x0B, 0x0D, 0x10)
 # (ad, foto, A'daki kutu (x, y, w, h), yatay odak). Sıra kronolojik; halkanın tepesinden saat yönünde: ilk 8 sağda, son 8 solda aşağıdan yukarı
 ITEMS = [
-    ('S-Serisi\nDünya Prömiyeri', 'sclass.jpg', (9.35, .45, 1.75, 1.3), .5),
-    ('Çalışanlarımıza Özel\n140. Yıl Kutlaması', 'sirket.jpg', (11.18, .45, 1.75, 1.3), .5),
-    ('140. Yıl\nDoğu Ekspresi', 'dogu_tren.jpg', (10.33, 1.83, 2.6, 1.75), 1),
-    ('C 200 4MATIC\n140th Year Edition', 'c200.jpg', (10.61, 3.66, 1.12, 1.55), .55),
-    ('140. Yıla Özel %14\nEn Yakıt Şarj İndirimi', 'en_yakit.jpg', (11.81, 3.66, 1.12, 1.55), .1),
-    ('140 Years.\n140 Places.', 'places.jpg', (10.33, 5.29, 1.26, 1.75), .55),
-    ('İç İletişim', 'iciletisim.jpg', (11.67, 5.29, 1.26, .84), .5),
-    ('Klasik Araç\nSergileme', 'klasik.jpg', (11.67, 6.2, 1.26, .84), .5),
-    ('OneWeb / CRM', 'oneweb.jpg', (2.63, 5.75, 1.3, 1.29), .95),                     # temsili
-    ('The 140\nFestival', 'festival.jpg', (.4, 5.75, 2.15, 1.29), .5),
-    ('MB Müzesi\nStuttgart', 'muze.jpg', (1.72, 4.42, 1.23, 1.25), .5),
-    ('Kırmızı Çocuklar\nDerneği Bağışı', 'kirmizi_logo.png', (.4, 4.42, 1.24, 1.25), .5),
-    ('Dijital Kampanya\n& İş Birlikleri', 'kampanya.jpg', (.4, 3.14, 1.5, 1.2), .5),
-    ('SEO & SEM', 'seo.jpg', (1.98, 3.14, .97, 1.2), .5),                                # temsili
-    ('Sektörel\nMedya', 'sektorel.jpg', (1.48, 1.75, 2.17, 1.31), .5),                    # gazete küpürü (364 px: daha büyük kullanma)
-    ('Açıkhava', 'acikhava.jpg', (.4, 1.75, 1.0, 1.31), .5),
+    ('S-Serisi\nDünya Prömiyeri', 'sclass.jpg', (9.35, 0.45, 1.75, 1.25), .5),
+    ('Çalışanlarımıza Özel\n140. Yıl Kutlaması', 'sirket.jpg', (11.18, 0.45, 1.75, 1.25), .5),
+    ('140. Yıl\nDoğu Ekspresi', 'dogu_viraj.jpg', (10.33, 1.78, 2.6, 1.4), 1),
+    ('C 200 4MATIC\n140th Year Edition', 'c200.jpg', (10.33, 3.26, 1.2, 1.235), .55),
+    ('140. Yıla Özel %14\nEn Yakıt Şarj İndirimi', 'en_yakit.jpg', (10.33, 4.575, 1.2, 1.235), .1),
+    ('140 Years.\n140 Places.', 'places.jpg', (10.45, 5.89, 1.24, 1.15), .55),
+    ('İç İletişim', 'kule.jpg', (11.61, 3.26, 1.32, 2.55), .505),
+    ('Klasik Araç\nSergileme', 'klasik.jpg', (11.77, 5.89, 1.16, 1.15), .5),
+    ('OneWeb / CRM', 'oneweb.jpg', (2.58, 5.44, 1.77, 1.6), .95),                     # temsili
+    ('The 140\nFestival', 'festival.jpg', (0.4, 5.44, 2.1, 1.6), .5),
+    ('MB Müzesi\nStuttgart', 'muze_tam.jpg', (1.63, 4.26, 1.47, 1.1), .5),
+    ('Kırmızı Çocuklar\nDerneği Bağışı', 'kirmizi_logo.png', (0.4, 4.26, 1.15, 1.1), .5),
+    ('Dijital Kampanya\n& İş Birlikleri', None, None, .5),
+    ('SEO & SEM', 'seo.jpg', (3.41, 1.75, 0.94, 1.2), .5),                                # temsili
+    ('Sektörel\nMedya', 'sektorel_yildiz.jpg', (1.33, 1.75, 2.0, 1.2), .5),                    # gazete küpürü (484 px)
+    ('Açıkhava', 'acikhava.jpg', (0.4, 1.75, 0.85, 1.2), .5),
 ]
+# Dijital Kampanya & İş Birlikleri: kampanyadaki üç ismin fotoğrafları (halkada ayrı kalem değiller)
+EK_FOTO = [('Dijital iş birliği 1', 'isbirligi_1.jpg', (0.4, 3.03, 0.9, 1.15), .5),
+           ('Dijital iş birliği 2', 'isbirligi_2.jpg', (1.3, 3.03, 1.8, 1.15), .5),
+           ('Melis İşiten', 'isbirligi_melis.jpg', (8.95, 5.89, 1.42, 1.15), .5)]
 N = len(ITEMS)
 # halka yarıçapı, merkez y, yazıların uzak durduğu yarıçap, satır aralığı, yazı kutusu, punto, İLETİŞİM puntosu, duvar karartması (%)
 DUZEN = {'A': dict(r=1.42, cy=4.2, rl=1.80, dy=.70, h=.44, pt=14, il=13, veil=70),
@@ -180,10 +184,10 @@ def kur(s, tip):
         tb = textbox(s, TX + x if sag else TX - x - w, CY + dy - h / 2, w, h, [[(t, {})] for t in sat], d['pt'], font=SERIF, color=WHITE,
                      align='l' if sag else 'r', anchor='m', line=.92, name=f'Kalem {i + 1:02d}')
         tl.effect(tb.shape_id, 150, 650, text=True, filt='fade', fdur=450, keys=keys, fx=lambda u, a=sg * nx: -.3 * a * out(u), fy=lambda u, a=ny: -.3 * a * out(u))
-        if tip == 'A':
-            p = foto(s, name, photo, box, focus)
-            ax, ay = box[0] + box[2] / 2 - TX, box[1] + box[3] / 2 - CY; m = math.hypot(ax, ay)
-            tl.effect(p.shape_id, 150, 650, filt='fade', fdur=400, keys=keys, fx=lambda u, a=ax / m: -.5 * a * out(u), fy=lambda u, a=ay / m: -.5 * a * out(u))
+    for name, photo, box, focus in ([q for q in ITEMS + EK_FOTO if q[1]] if tip == 'A' else []):
+        p = foto(s, name, photo, box, focus)
+        ax, ay = box[0] + box[2] / 2 - TX, box[1] + box[3] / 2 - CY; m = math.hypot(ax, ay)
+        tl.effect(p.shape_id, 150, 650, filt='fade', fdur=400, keys=keys, fx=lambda u, a=ax / m: -.5 * a * out(u), fy=lambda u, a=ay / m: -.5 * a * out(u))
     s._element.find(qn('p:transition')).addnext(etree.fromstring(tl.xml()))
     s.notes_slide.notes_text_frame.text = (f'360° slaytı, seçenek {tip} ({"fotoğraflı" if tip == "A" else "fotoğrafsız"}). Tıklama yok; sayfa yaklaşık 1 saniyede bütünüyle açılır. '
                                            f'Halkanın çevresinde {N} çalışma vardır.')
