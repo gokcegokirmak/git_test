@@ -14,25 +14,25 @@ from anim import Timeline
 IMG = os.path.join(HERE, '..', 'assets', 'inovasyon')
 BODY, MUTED = RGBColor(0xD0, 0xD1, 0xD3), RGBColor(0xB9, 0xBB, 0xBE)      # destedeki metin grileri
 PARK, LINE_Y = 8.0, 6.5
-# yıl, kırpma (x0, x1, y0: kaynağın oranı), giriş: R sağdan / L soldan / Z yakınlaşma, başlık (son satır italik), açıklama (konuşmacı notunda)
+# yıl, kırpma (x0, x1, y0: kaynağın oranı), giriş: R sağdan / L soldan / Z yakınlaşma, metin (\n sonrası italik), açıklama (konuşmacı notunda)
 SCENES = [
-    ('1886', (0.46, 1.0, 0.27), 'R', 'Her şey tek bir\npatentle başladı.',
+    ('1886', (0.46, 1.0, 0.27), 'R', 'Carl Benz, dünyanın ilk otomobilinin\npatentini aldı.',
      'Carl Benz, motorlu üç tekerlekli aracı için patent başvurusu yaptı. Bu belge, otomobilin doğum belgesi kabul ediliyor.'),
-    ('1888', (0.46, 0.98, 0.26), 'Z', 'Tarihteki en uzun\nyolculuğa bir kadın çıktı.',
+    ('1888', (0.46, 0.98, 0.26), 'Z', 'Bertha Benz, Mannheim’dan Pforzheim’a 104\u00a0km giderek otomobille\ntarihin ilk uzun yolculuğunu yaptı.',
      'Carl Benz’in eşi Bertha Benz, iki oğluyla Mannheim’dan Pforzheim’a 104\u00a0km yol yaptı. Otomobilin günlük hayatta kullanılabileceğini herkese o gösterdi.'),
-    ('1926', (0.17, 0.93, 0.06), 'Z', '100 yıl önce\nMercedes-Benz markası\nişte böyle doğdu.',
+    ('1926', (0.17, 0.93, 0.06), 'Z', '100 yıl önce Daimler ve Benz şirketleri birleşti ve\nMercedes-Benz markası doğdu.',
      'Otomobilin iki öncüsü Benz & Cie. ile Daimler-Motoren-Gesellschaft güçlerini birleştirdi. İki rakip tek yıldızda buluştu.'),
-    ('1936', (0.13, 0.87, 0.1), 'R', 'Dizel motor\nbinek otomobile girdi.',
+    ('1936', (0.13, 0.87, 0.1), 'R', 'Dünyanın seri üretilen ilk dizel otomobili\nMercedes-Benz 260\u00a0D tanıtıldı.',
      '260 D, dünyanın seri üretilen ilk dizel binek otomobili oldu. Artık daha az yakıtla daha uzun yol gitmek mümkündü.'),
-    ('1978', (0.05, 0.98, 0.02), 'R', 'Tarihte ilk kez\nen sert frende bile\nkontrol sürücüde.',
+    ('1978', (0.05, 0.98, 0.02), 'R', 'S-Serisi’nde tanıtılan dünyanın ilk dijital ABS’i, ani frende bile\ndireksiyon hâkimiyetini sürücüye bıraktı.',
      'S-Serisi ile tanıtılan ABS, fren sırasında tekerleklerin kilitlenmesini önledi. Sürücü, ani frende de otomobile yön verebildi.'),
-    ('2006', (0.13, 0.89, 0.05), 'Z', 'Otomobilin tarihi\ntek çatı altında.',
+    ('2006', (0.13, 0.89, 0.05), 'Z', 'Stuttgart’ta Mercedes-Benz Müzesi açıldı ve markanın tarihine yön veren\n160 araç tek çatı altında toplandı.',
      'Mercedes-Benz Müzesi Stuttgart’ta kapılarını açtı. 9\u00a0kata yayılan 160\u00a0araç, otomobilin ilk günden bugüne uzanan hikâyesini anlatıyor.'),
-    ('2013', (0.22, 0.8, 0.23), 'L', 'Bertha’nın yolunda,\nbu kez otonom.',
+    ('2013', (0.22, 0.8, 0.23), 'L', 'S\u00a0500 Intelligent Drive, Bertha Benz’in 1888’de geçtiği yaklaşık 100\u00a0km’lik rotayı\notonom olarak tamamladı.',
      'S\u00a0500 Intelligent Drive, Bertha Benz’in 1888’de geçtiği Mannheim–Pforzheim rotasını 125\u00a0yıl sonra otonom sürüşle tamamladı.'),
-    ('2021', (0.45, 1.0, 0.28), 'R', 'Lüks sınıf\nelektrikle buluştu.',
+    ('2021', (0.45, 1.0, 0.28), 'R', 'Mercedes-Benz, tamamen elektrikli lüks sedanı EQS’i tanıttı. EQS, tek şarjla\n770\u00a0km’ye varan menzil sunuyor.',
      'Tamamen elektrikli EQS, 770\u00a0km’ye varan menzil sundu. 0,20 sürtünme katsayısıyla, tanıtıldığında dünyanın en aerodinamik seri üretim otomobiliydi.'),
-    ('2023', (0.05, 0.67, 0.23), 'L', 'Direksiyonu artık\notomobil devralabiliyor.',
+    ('2023', (0.05, 0.67, 0.23), 'L', 'Mercedes-Benz, DRIVE PILOT ile Seviye\u00a03 otonom sürüş için\nAlmanya’da ve Nevada’da onay alan ilk üretici oldu.',
      'DRIVE PILOT, uygun koşullarda sürüşü tamamen üstleniyor. Mercedes-Benz, Seviye 3 otonom sürüş için Almanya’da ve Nevada’da onay alan ilk üretici oldu.'),
 ]
 clamp = lambda v: max(0., min(1., v))
@@ -120,8 +120,8 @@ class TL(Timeline):
 
 
 # tek sayfa düzeni (inç): üst sırada 5, alt sırada 4 yıl
-X0, STEP, MID, IW, IH = .7, 1.21, 3.86, 2.55, 1.6
-ROW = [dict(yr=.86, head=1.42, img=2.24), dict(yr=3.98, head=4.54, img=5.1)]
+X0, STEP, MID, IW, IH = .7, 1.21, 3.9, 2.3, 1.44
+ROW = [dict(yr=.72, head=1.27, img=2.4), dict(yr=4.0, head=4.55, img=5.68)]
 
 
 YUMUSAK = {'1886': .15, '1888': .24, '2013': .2, '2023': .15}         # zemini dolu görsellerde geniş kenar geçişi
@@ -157,7 +157,7 @@ def main(src, dst):
     pic(s, f'{IMG}/zemin.jpg', 0, 0, SW, SH, name='Zemin')
     imgs = []
     for i, (yr, box, _, head, _) in enumerate(SCENES):
-        im = pic(s, kirp(yr, *box), cx[i] - .12, ROW[i % 2]['img'], IW, IH, name=f'{yr} görsel')
+        im = pic(s, kirp(yr, *box), cx[i] - .06, ROW[i % 2]['img'], IW, IH, name=f'{yr} görsel')
         im._element.nvPicPr.cNvPr.set('descr', yr + ': ' + head.replace('\n', ' '))
         imgs.append(im)
     base = hline(s, X0, MID, SW - 2 * X0, PAPER, .75, alpha=25, name='Zaman çizgisi')
@@ -166,9 +166,9 @@ def main(src, dst):
     ey = label(s, X0, .42, 6, '140 Years of Innovation', color=BODY, size=10, name='Üst etiket')
     texts = []
     for i, (yr, _, _, head, _) in enumerate(SCENES):
-        r, (*a, b) = ROW[i % 2], head.split('\n')
+        r, (a, b) = ROW[i % 2], head.split('\n')
         t = [textbox(s, cx[i], r['yr'], 2.3, .55, [[(yr, {})]], 36, font=SERIF, anchor='m', name=f'{yr} yıl'),
-             textbox(s, cx[i], r['head'], 2.4, .8, [[(q, {})] for q in a] + [[(b, {'i': True})]], 16, font=SERIF, color=BODY, line=.98, name=f'{yr} başlık')]
+             textbox(s, cx[i], r['head'], 2.28, 1.15, [[(a + ' ', {}), (b, {'i': True})]], 14, font=SERIF, color=BODY, line=.98, name=f'{yr} başlık')]
         texts.append(t)
     # ---------- animasyon: her yıl ~0,65 sn'de yerine oturur
     tl.fade_in(ey.shape_id, 100, 500, text=True)

@@ -21,24 +21,24 @@ ITEMS = [
     ('S-Serisi\nDünya Prömiyeri', 'sclass.jpg', (9.35, 0.45, 1.75, 1.25), .5),
     ('Çalışanlarımıza Özel\n140. Yıl Kutlaması', 'sirket.jpg', (11.18, 0.45, 1.75, 1.25), .5),
     ('140. Yıl\nDoğu Ekspresi', 'dogu_gece.jpg', (10.33, 1.78, 2.6, 1.4), 1),
-    ('C 200 4MATIC\n140th Year Edition', 'c200.jpg', (10.33, 3.26, 1.2, 1.235), .55),
-    ('140. Yıla Özel %14\nEn Yakıt Şarj İndirimi', 'en_yakit.jpg', (10.33, 4.575, 1.2, 1.235), .1),
-    ('140 Years.\n140 Places.', 'places.jpg', (10.45, 5.89, 1.24, 1.15), .55),
+    ('C 200 4MATIC\n140th Year Edition', 'c200_orta.jpg', (11.13, 5.89, 1.8, 1.15), .5),
+    ('140. Yıla Özel %14\nEn Yakıt Şarj İndirimi', 'en_yakit.jpg', (10.33, 3.26, 1.2, 0.8), .5),
+    ('140 Years.\n140 Places.', 'places.jpg', (10.33, 4.135, 1.2, 0.8), .5),
     ('İç İletişim', 'kule.jpg', (11.61, 3.26, 1.32, 2.55), .505),
-    ('Klasik Araç\nSergileme', 'klasik.jpg', (11.77, 5.89, 1.16, 1.15), .5),
-    ('OneWeb / CRM', 'oneweb.jpg', (2.58, 5.44, 1.77, 1.6), .95),                     # temsili
-    ('The 140\nFestival', 'festival.jpg', (0.4, 5.44, 2.1, 1.6), .5),
+    ('Klasik Araç\nSergileme', 'klasik_tam.jpg', (10.33, 5.01, 1.2, 0.8), .5),
+    ('OneWeb / CRM', None, None, .95),                     # temsili
+    ('The 140\nFestival', 'festival.jpg', (0.4, 5.44, 2.6, 1.6), .5),
     ('MB Müzesi\nStuttgart', 'muze_tam.jpg', (1.63, 4.26, 1.47, 1.1), .5),
     ('Kırmızı Çocuklar\nDerneği Bağışı', 'kirmizi_logo.png', (0.4, 4.26, 1.15, 1.1), .5),
     ('Dijital Kampanya\n& İş Birlikleri', None, None, .5),
-    ('SEO & SEM', 'seo.jpg', (3.41, 1.75, 0.94, 1.2), .5),                                # temsili
-    ('Sektörel\nMedya', 'sektorel_yildiz.jpg', (1.33, 1.75, 2.0, 1.2), .5),                    # gazete küpürü (484 px)
-    ('Açıkhava', 'acikhava.jpg', (0.4, 1.75, 0.85, 1.2), .5),
+    ('SEO & SEM', 'seo.jpg', (3.08, 5.44, 1.27, 1.6), .5),                                # temsili
+    ('Sektörel\nMedya', 'sektorel_yildiz.jpg', (1.25, 3.03, 1.85, 1.15), .5),                    # gazete küpürü (484 px)
+    ('Açıkhava', 'acikhava.jpg', (0.4, 3.03, 0.77, 1.15), .5),
 ]
 # Dijital Kampanya & İş Birlikleri: kampanyadaki üç ismin fotoğrafları (halkada ayrı kalem değiller)
-EK_FOTO = [('Dijital iş birliği 1', 'isbirligi_1.jpg', (0.4, 3.03, 0.9, 1.15), .5),
-           ('Dijital iş birliği 2', 'isbirligi_2.jpg', (1.3, 3.03, 1.8, 1.15), .5),
-           ('Melis İşiten', 'isbirligi_melis.jpg', (8.95, 5.89, 1.42, 1.15), .5)]
+EK_FOTO = [('Dijital iş birliği 1', 'isbirligi_1.jpg', (0.4, 1.75, 2.04, 1.2), .5),
+           ('Dijital iş birliği 2', 'isbirligi_2.jpg', (2.52, 1.75, 1.83, 1.2), .5),
+           ('Melis İşiten', 'isbirligi_melis.jpg', (8.95, 5.89, 2.1, 1.15), .5)]
 N = len(ITEMS)
 # halka yarıçapı, merkez y, yazıların uzak durduğu yarıçap, satır aralığı, yazı kutusu, punto, İLETİŞİM puntosu, duvar karartması (%)
 DUZEN = {'A': dict(r=1.42, cy=4.2, rl=1.80, dy=.70, h=.44, pt=14, il=13, veil=70),
@@ -94,8 +94,6 @@ def foto(s, name, photo, box, focus):
     else:
         im = Image.open(os.path.join(CARDS, photo)).convert('RGB')
         W, H = im.size; ar = w / h
-        if photo == 'c200.jpg':                           # alttaki yarım 140 logosu kırpılsın
-            H = int(H * .88)
         cw, ch = (int(H * ar), H) if W / H > ar else (W, int(W / ar))
         x0, y0 = int((W - cw) * focus), (H - ch) // 2
         im = im.crop((x0, y0, x0 + cw, y0 + ch))
