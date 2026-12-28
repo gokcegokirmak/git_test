@@ -42,10 +42,14 @@ EK_FOTO = [('Dijital iş birliği 1', 'isbirligi_1.jpg', (0.4, 1.75, 2.04, 1.2),
 N = len(ITEMS)
 # halka yarıçapı, merkez y, yazıların uzak durduğu yarıçap, satır aralığı, yazı kutusu, punto, İLETİŞİM puntosu, duvar karartması (%)
 DUZEN = {'A': dict(r=1.42, cy=4.2, rl=1.80, dy=.70, h=.44, pt=14, il=13, veil=70),
-         'B': dict(r=1.95, cy=4.25, rl=2.5, dy=.74, h=.32, pt=18, il=17, veil=66)}
+         'B': dict(r=1.95, cy=4.25, rl=2.5, dy=.74, h=.32, pt=18, il=17, veil=44)}
 # A'da yer dar: yalnız bu uzun adlar iki satır kalır. B'de hepsi tek satır (kullanıcı: iki satırlılar paragraf gibi okunuyor)
 IKI_SATIR = ('Çalışanlarımıza', 'C 200', '140. Yıla Özel', 'Kırmızı', 'Dijital')
 SIL = ('Grup 0', 'Grup listesi', 'Grup no', 'Liste arkası', 'Connector')
+# B'nin akan duvarı, soldan sağa. 1. ve 3. şerit sağa akar (açılışta listenin SONU görünür), 2. şerit sola akar (listenin BAŞI görünür)
+DUVAR_B = [['+medya/2700-parca.png', 'f_kamp1', 'p2_image5', 'p2_image3', 'de_f_train', 'p2_image8', '+medya/turkiye-yollarinda.png', 'p2_image4', '+360_kartlar/en_yakit.jpg'],
+           ['p2_image10', 'p2_image11', '+360_kartlar/kirmizi_logo.png', 'de_f_cube', '+medya/yuzde-20.png', 'f_muze_halit', 'p2_image13', 'p2_image7', 'tile_c200'],
+           ['f_kamp2', 'f_canyon', 'de_f_road', '+medya/cok-iddiali.png', 'f_melis', 'p2_image14', '+medya/yildizi-parliyor.png', 'p2_image12']]
 clamp = lambda v: max(0.0, min(1.0, v))
 
 
@@ -105,6 +109,36 @@ def foto(s, name, photo, box, focus):
     return c
 
 
+def duvar_b(s):
+    """Fotoğrafsız seçeneğin duvarını yeniden dizer; '+' ile başlayanlar yeni eklenir (beyaz kâğıtlar yazıyı boğmasın diye kısılır)."""
+    eski = [q for q in s.shapes if q.name.startswith('Duvar')]
+    bul = {q.name[6:].rsplit('.', 1)[0]: q for q in eski}
+    top, H, g = sorted({q.top for q in eski}), eski[0].height, I(.07)
+    son = eski[-1]._element.getnext()
+    for r, ad in enumerate(DUVAR_B):
+        sira = []
+        for a in ad:
+            if a[0] != '+':
+                sira.append(bul.pop(a)); continue
+            im = Image.open(os.path.join(AS, a[1:])).convert('RGBA')
+            z = Image.new('RGBA', im.size, 'white'); z.alpha_composite(im); im = z.convert('RGB')
+            if 'kirmizi' in a:
+                k = Image.new('RGB', (int(im.width * 1.3), int(im.height * 1.3)), 'white')
+                k.paste(im, (int(im.width * .15), int(im.height * .15))); im = k
+            if r == 0 and 'medya' in a:                   # üst şerit ekrandan 0,1 inç taşar: manşet kesilmesin
+                k = Image.new('RGB', (im.width, int(im.height * 1.08)), 'white'); k.paste(im, (0, int(im.height * .07))); im = k
+            if 'en_yakit' not in a:
+                im = im.point(lambda v: int(v * .72))
+            buf = io.BytesIO(); im.save(buf, 'JPEG', quality=93); buf.seek(0)
+            q = pic(s, buf, 0, 0, H / 914400 * im.width / im.height, H / 914400, name='Duvar ' + os.path.basename(a))
+            son.addprevious(q._element); sira.append(q)
+        W = sum(q.width for q in sira) + g * (len(sira) - 1)
+        x = 0 if r == 1 else I(SW) - W
+        for q in sira:
+            q.left, q.top = round(x), top[r]; x += q.width + g
+    assert not bul, bul
+
+
 def kur(s, tip):
     d = DUZEN[tip]; R, CY, k = d['r'], d['cy'], d['r'] / R0
     old = s._element.find(qn('p:timing'))
@@ -127,6 +161,8 @@ def kur(s, tip):
         r.font.size = Pt(d['il']); r.font.color.rgb = WHITE
 
     # akan duvar
+    if tip == 'B':
+        duvar_b(s)
     rows = {}
     for sh in s.shapes:
         if sh.name.startswith('Duvar'):
@@ -134,7 +170,7 @@ def kur(s, tip):
     for r, (_, lst) in enumerate(sorted(rows.items())):
         tot = (max(p.left + p.width for p in lst) - min(p.left for p in lst)) / 914400
         for p in lst:
-            tl.move(p.shape_id, 0, 12000, (1 if r % 2 == 0 else -1) * (tot - SW) / SW, 0, loop=True, autorev=True, accel=25000, decel=25000)
+            tl.move(p.shape_id, 0, 12000 if tip == 'A' else round((tot - SW) * 1000), (1 if r % 2 == 0 else -1) * (tot - SW) / SW, 0, loop=True, autorev=True, accel=25000, decel=25000)
     before = lambda ref, el: ref._element.addprevious(el._element)
     veil = rect(s, 0, 0, SW, SH, INK, alpha=d['veil'], name='Karartma 360')
     before(by['TextBox 24'], veil)
