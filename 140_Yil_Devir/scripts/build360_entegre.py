@@ -21,19 +21,19 @@ ITEMS = [
     ('S-Serisi\nDünya Prömiyeri', 'sclass.jpg', (9.35, 0.45, 1.75, 1.25), .5),
     ('Çalışanlarımıza Özel\n140. Yıl Kutlaması', 'sirket.jpg', (11.18, 0.45, 1.75, 1.25), .5),
     ('140. Yıl\nDoğu Ekspresi', 'dogu_gece.jpg', (10.33, 1.78, 2.6, 1.4), 1),
-    ('C 200 4MATIC\n140th Year Edition', 'c200_orta.jpg', (11.13, 5.89, 1.8, 1.15), .5),
+    ('140. Yıla Özel Seri:\nC 200 4MATIC\n140th Edition', 'c200_orta.jpg', (11.13, 5.89, 1.8, 1.15), .5),
     ('140. Yıla Özel %14\nEn Yakıt Şarj İndirimi', 'en_yakit.jpg', (10.33, 3.26, 1.2, 0.8), .5),
     ('140 Years.\n140 Places.', 'places.jpg', (10.33, 4.135, 1.2, 0.8), .5),
     ('İç İletişim', 'kule.jpg', (11.61, 3.26, 1.32, 2.55), .505),
     ('Klasik Araç\nSergileme', 'klasik_tam.jpg', (10.33, 5.01, 1.2, 0.8), .5),
     ('OneWeb / CRM', None, None, .95),                     # temsili
-    ('The 140\nFestival', 'festival.jpg', (0.4, 5.44, 2.6, 1.6), .5),
+    ('The 140 Festival\nStuttgart', 'festival.jpg', (0.4, 5.44, 2.6, 1.6), .5),
     ('MB Müzesi\nStuttgart', 'muze_tam.jpg', (1.63, 4.26, 1.47, 1.1), .5),
     ('Kırmızı Çocuklar\nDerneği Bağışı', 'kirmizi_logo.png', (0.4, 4.26, 1.15, 1.1), .5),
     ('Dijital Kampanya\n& İş Birlikleri', None, None, .5),
     ('SEO & SEM', 'seo.jpg', (3.08, 5.44, 1.27, 1.6), .5),                                # temsili
-    ('Sektörel\nMedya', 'sektorel_yildiz.jpg', (1.25, 3.03, 1.85, 1.15), .5),                    # gazete küpürü (484 px)
-    ('Açıkhava', 'acikhava.jpg', (0.4, 3.03, 0.77, 1.15), .5),
+    ('Sektörel\nMedya', 'sektorel_glc.jpg', (1.67, 3.03, 1.43, 1.15), .5),                    # gazete küpürü (GLC/GLB lansmanı, 508 px)
+    ('Açıkhava', 'acikhava.jpg', (.4, 3.03, 1.19, 1.15), .5),
 ]
 # Dijital Kampanya & İş Birlikleri: kampanyadaki üç ismin fotoğrafları (halkada ayrı kalem değiller)
 EK_FOTO = [('Dijital iş birliği 1', 'isbirligi_1.jpg', (0.4, 1.75, 2.04, 1.2), .5),
@@ -44,7 +44,7 @@ N = len(ITEMS)
 DUZEN = {'A': dict(r=1.42, cy=4.2, rl=1.80, dy=.70, h=.44, pt=14, il=13, veil=70),
          'B': dict(r=1.95, cy=4.25, rl=2.5, dy=.74, h=.32, pt=18, il=17, veil=44)}
 # A'da yer dar: yalnız bu uzun adlar iki satır kalır. B'de hepsi tek satır (kullanıcı: iki satırlılar paragraf gibi okunuyor)
-IKI_SATIR = ('Çalışanlarımıza', 'C 200', '140. Yıla Özel', 'Kırmızı', 'Dijital')
+IKI_SATIR = ('Çalışanlarımıza', '140. Yıla Özel', 'The 140 Festival', 'Kırmızı', 'Dijital')
 SIL = ('Grup 0', 'Grup listesi', 'Grup no', 'Liste arkası', 'Connector')
 # B'nin akan duvarı, soldan sağa. 1. ve 3. şerit sağa akar (açılışta listenin SONU görünür), 2. şerit sola akar (listenin BAŞI görünür)
 DUVAR_B = [['+medya/2700-parca.png', 'f_kamp1', 'p2_image5', 'p2_image3', 'de_f_train', 'p2_image8', '+medya/turkiye-yollarinda.png', 'p2_image4', '+360_kartlar/en_yakit.jpg'],
@@ -215,6 +215,8 @@ def kur(s, tip):
         tl.fade_in(cn.shape_id, 350, 400)
         w = 2.3 if tip == 'A' else 3.95
         sat = name.split('\n') if tip == 'A' and name.startswith(IKI_SATIR) else [name.replace('\n', ' ')]
+        if 'Seri:' in name and tip == 'B':
+            sat = ['140. Yıla Özel Seri:', 'C 200 4MATIC 140th Edition']
         tb = textbox(s, TX + x if sag else TX - x - w, CY + dy - h / 2, w, h, [[(t, {})] for t in sat], d['pt'], font=SERIF, color=WHITE,
                      align='l' if sag else 'r', anchor='m', line=.92, name=f'Kalem {i + 1:02d}')
         tl.effect(tb.shape_id, 150, 650, text=True, filt='fade', fdur=450, keys=keys, fx=lambda u, a=sg * nx: -.3 * a * out(u), fy=lambda u, a=ny: -.3 * a * out(u))

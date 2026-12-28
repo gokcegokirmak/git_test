@@ -6,8 +6,8 @@ from lxml import etree
 from pptx import Presentation
 P = '{http://schemas.openxmlformats.org/presentationml/2006/main}'
 GECIS = 400                                       # slaytlar arası geçiş (ms)
-# slayt: süre katsayısı (1 = script'teki süre). 3, 4, 5 ve 8 kendi scriptlerinde ayarlı
-HIZ = {1: .7, 2: .65, 6: .7, 7: .75, 9: .7}
+# slayt: süre katsayısı (1 = script'teki süre). 3, 4, 5 ve 9 (medya) kendi scriptlerinde ayarlı
+HIZ = {1: .7, 2: .65, 6: .7, 7: .75, 8: .75, 10: .7}
 TR = ('<mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">'
       '<mc:Choice xmlns:p14="http://schemas.microsoft.com/office/powerpoint/2010/main" Requires="p14"><p:transition spd="med" p14:dur="%d"><p:fade/></p:transition></mc:Choice>'
       '<mc:Fallback><p:transition spd="fast"><p:fade/></p:transition></mc:Fallback></mc:AlternateContent>' % GECIS)

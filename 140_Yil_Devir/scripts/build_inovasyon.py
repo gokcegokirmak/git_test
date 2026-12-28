@@ -1,6 +1,6 @@
 """2. slayttan sonra 'İnovasyon Yolculuğu' slaytını ekler. Kullanım: python build_inovasyon.py kaynak.pptx cikti.pptx
 Tek sayfa: ortada zaman çizgisi, yıllar sırayla üstüne ve altına yerleşir ve ekranda kalır. 1886 slaytla gelir, HER TIKLAMA bir yıl ekler.
-2026 finali ve ardındaki eski '2026 / Şimdi sıra bizde' slaytı kullanıcı isteğiyle çıktı: 2023'ten sonraki tıklama 360° slaytını açar."""
+Son yıl 2026 (S-Serisi, kırmızı ışık şeridi). Eski '2026 / Şimdi sıra bizde' slaytı yok: 2026'dan sonraki tıklama 360° slaytını açar."""
 import sys, os
 from io import BytesIO
 import numpy as np
@@ -34,6 +34,8 @@ SCENES = [
      'Tamamen elektrikli EQS, 770\u00a0km’ye varan menzil sundu. 0,20 sürtünme katsayısıyla, tanıtıldığında dünyanın en aerodinamik seri üretim otomobiliydi.'),
     ('2023', (0.05, 0.67, 0.23), 'L', 'Mercedes-Benz, DRIVE PILOT ile Seviye\u00a03 otonom sürüş için\nAlmanya’da ve Nevada’da onay alan ilk üretici oldu.',
      'DRIVE PILOT, uygun koşullarda sürüşü tamamen üstleniyor. Mercedes-Benz, Seviye 3 otonom sürüş için Almanya’da ve Nevada’da onay alan ilk üretici oldu.'),
+    ('2026', None, 'R', '40’tan fazla modelle Mercedes-Benz tarihinin\nen kapsamlı lansman programı gerçekleştirildi.',
+     'Yeni S-Serisi, 140. yılın ilk günü olan 29 Ocak 2026’da dünyaya tanıtıldı.'),
 ]
 clamp = lambda v: max(0., min(1., v))
 out3 = lambda u: 1 - (1 - clamp(u)) ** 3
@@ -119,8 +121,9 @@ class TL(Timeline):
         return etree.tostring(r, encoding='unicode')
 
 
+KARARTMA = 58                    # kolajın üstündeki perde (%)
 # tek sayfa düzeni (inç): üst sırada 5, alt sırada 4 yıl
-X0, STEP, MID, IW, IH = .7, 1.21, 3.9, 2.3, 1.44
+X0, STEP, MID, IW, IH = .55, 1.135, 3.9, 2.2, 1.38
 ROW = [dict(yr=.72, head=1.27, img=2.4), dict(yr=4.0, head=4.55, img=5.68)]
 
 
@@ -154,10 +157,16 @@ def main(src, dst):
     cx = [X0 + STEP * i for i in range(n)]                     # duraklar
 
     # ---------- şekiller (z sırası: zemin, görseller, çizgi, metin)
-    pic(s, f'{IMG}/zemin.jpg', 0, 0, SW, SH, name='Zemin')
+    fon = pic(s, os.path.join(IMG, '..', 'basari', 'fon_kolaj.jpg'), 0, -.17, SW + .6, (SW + .6) * 9 / 16, name='Fon kolaj')   # 7. slayttaki kayan araç kolajı
+    rect(s, 0, 0, SW, SH, RGBColor(0x0B, 0x0D, 0x10), alpha=KARARTMA, name='Karartma')
     imgs = []
     for i, (yr, box, _, head, _) in enumerate(SCENES):
-        im = pic(s, kirp(yr, *box), cx[i] - .06, ROW[i % 2]['img'], IW, IH, name=f'{yr} görsel')
+        if yr == '2026':                       # kendi görseli: araç + ayrı kırmızı ışık şeridi (gorsel_2026.py)
+            q = (cx[i] - .3, ROW[i % 2]['img'] - .16, 2.75, 2.75 * .626)
+            im = pic(s, f'{IMG}/2026.png', *q, name='2026 görsel')
+            serit = pic(s, f'{IMG}/2026_serit.png', *q, name='2026 ışık şeridi')
+        else:
+            im = pic(s, kirp(yr, *box), cx[i] - .06, ROW[i % 2]['img'], IW, IH, name=f'{yr} görsel')
         im._element.nvPicPr.cNvPr.set('descr', yr + ': ' + head.replace('\n', ' '))
         imgs.append(im)
     base = hline(s, X0, MID, SW - 2 * X0, PAPER, .75, alpha=25, name='Zaman çizgisi')
@@ -168,9 +177,10 @@ def main(src, dst):
     for i, (yr, _, _, head, _) in enumerate(SCENES):
         r, (a, b) = ROW[i % 2], head.split('\n')
         t = [textbox(s, cx[i], r['yr'], 2.3, .55, [[(yr, {})]], 36, font=SERIF, anchor='m', name=f'{yr} yıl'),
-             textbox(s, cx[i], r['head'], 2.28, 1.15, [[(a + ' ', {}), (b, {'i': True})]], 14, font=SERIF, color=BODY, line=.98, name=f'{yr} başlık')]
+             textbox(s, cx[i], r['head'], 2.16, 1.15, [[(a + ' ', {}), (b, {'i': True})]], 13.5, font=SERIF, color=BODY, line=.98, name=f'{yr} başlık')]
         texts.append(t)
     # ---------- animasyon: her yıl ~0,65 sn'de yerine oturur
+    tl.move(fon.shape_id, 0, 16000, -.04, 0, loop=True, autorev=True, accel=40000, decel=40000)
     tl.fade_in(ey.shape_id, 100, 500, text=True)
     tl.wipe_in(base.shape_id, 100, 700, 'left')
     for i, (yr, _, mode, _, _) in enumerate(SCENES):
@@ -183,6 +193,9 @@ def main(src, dst):
         tl.fx(im, o + 60, 650, fade=300, x=(lambda u: sg * .9 * (1 - out3(u))) if sg else None,
               w=(lambda u: 1.22 - .22 * out3(u)) if not sg else None)
         tl.scale(im, o + 710, 3600, 106, loop=True, autorev=True)      # yerine oturunca da canlı kalır
+        if yr == '2026':                       # ışık şeridi aracın üstünden akar, sonra hafifçe nefes alır
+            tl.wipe_in(serit.shape_id, 450, 900, 'left')
+            tl.scale(serit.shape_id, 1400, 2600, 109, loop=True, autorev=True)
         tl.fade_in(dots[i].shape_id, o + 180, 200)
         for j, t in enumerate(texts[i]):
             tl.fx(t.shape_id, o + 100 + 90 * j, 450, text=True, fade=300, y=lambda u: .14 * (1 - out3(u)))
