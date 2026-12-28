@@ -16,7 +16,7 @@ INK, BODY = RGBColor(0x0B, 0x0D, 0x10), RGBColor(0xD0, 0xD1, 0xD3)
 WHITE = RGBColor(0xFF, 0xFF, 0xFF)
 PILE, PX, PY, PS = (3.5, 3.75), .33, .55, .74      # solda toplanan yığın: merkez, konum sıkışması, küpür ölçeği
 # etiket, değer, ondalık, birim
-KPIS = [('TOPLAM ERİŞİM', 26.4, 1, 'M+'), ('TOPLAM REKLAM EŞ DEĞERİ', 46.5, 1, 'M+ TL')]
+KPIS = [('TOPLAM ERİŞİM', 26.3, 1, 'M+'), ('TOPLAM REKLAM EŞ DEĞERİ', 43.9, 1, 'M+ TL')]
 DPI = 144                               # 1920 px ekranda küpür kendi çözünürlüğünden büyük gösterilmez
 PARK, VID = 8.0, 13933                  # VID: videonun süresi (ms)
 # dosya, merkez x, y, son açı, geldiği yön (derece; 0 sağ, 90 aşağı) — sıra = iniş sırası (son inen en üstte)
@@ -36,14 +36,14 @@ DIJITAL = [
     (5, 'mahmuthayirlioglu', 3.0, 5.6, -7, 140), (6, 'otomobil', 8.6, 1.5, 6, 290), (8, 'hakanchelik', 5.6, 4.6, 5, 100),
     (9, 'ozlemgusar', 11.5, 2.6, -6, 340), (10, 'taylanozgurdil', 1.1, 3.9, 5, 190), (12, 'emreozpeynirci-porsche', 4.7, 1.7, -6, 250),
     (13, 'dogankabak', 9.3, 5.9, 6, 70), (14, 'w111-heckflosse', 7.4, 2.0, -5, 280), (15, 'maybach-320b', 1.6, 6.0, 7, 160),
-    (16, 'fastandbold-s-serisi', 10.6, 3.6, -6, 0),
+    (7, 'otoparkcom', 5.4, 2.6, -5, 200), (16, 'fastandbold-s-serisi', 10.6, 3.6, -6, 0),
 ]
 DIJITAL_RAIN = [
     (1, 'hakanchelik', 9.0, 3.2, 6), (2, 'taylanozgurdil', 3.6, 5.7, -6), (4, 'w111-heckflosse', 12.4, 5.2, 8), (6, 'emreozpeynirci-porsche', 6.4, 2.6, -5),
     (8, 'maybach-320b', 11.8, 1.6, 6), (10, 'fastandbold-s-serisi', 5.7, 5.6, 5), (12, 'ozlemgusar', 1.2, 5.6, 7), (14, 'otomobil', 7.5, 4.9, -7),
     (16, 'motor1turkiye', 10.3, 2.3, 5), (18, 'dogankabak', 6.0, 2.2, 5),
-    # son üçü finaldeki yığının kenarlarında üstte kalır
-    (21, 'mahmuthayirlioglu', 12.3, 1.9, 6), (22, 'emreozpeynirci-yildizlar', 1.2, 5.3, -6), (23, 'fastandbold-patent', 12.2, 5.7, 7),
+    # son dördü finaldeki yığının kenarlarında üstte kalır
+    (20, 'otoparkcom', 0.7, 1.1, -5), (21, 'mahmuthayirlioglu', 12.3, 1.9, 6), (22, 'emreozpeynirci-yildizlar', 1.2, 5.3, -6), (23, 'fastandbold-patent', 12.2, 5.7, 7),
 ]
 DDPI = 2 * 135                          # görseller 2 kat büyütülmüş hazırlanır
 
