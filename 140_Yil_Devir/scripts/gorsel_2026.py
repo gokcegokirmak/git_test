@@ -1,11 +1,12 @@
-"""İnovasyon slaydının 2026 görseli: dünya prömiyeri fotoğrafındaki S-Serisi, siyah-beyaz; duman çizgileri ve kırmızı ışık şeridi elde çizilir.
+"""İnovasyon slaydının 2026 görseli: dünya prömiyeri fotoğrafındaki S-Serisi, diğer yılların görsel dilinde: saten gri gövde,
+karartılmış kendi zemini, yumuşak eriyen kenarlar, ince gri hava akışı çizgileri.
 Çıktı: assets/inovasyon/2026.png (araç) ve 2026_serit.png (ayrı katman, soldan sağa açılır)."""
 import os, cv2
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 A = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-S = 2; W, H = 1000, 626                              # çizim ölçeği, sahne
-OX, OY = 45, 120                                     # aracın sahnedeki kayması
+S = 2; W, H = 860, 540                              # çizim ölçeği, sahne
+X0, Y0 = 20, 0                                       # sahnenin fotoğraftaki sol üst köşesi
 src = Image.open(f'{A}/kaynaklar/sohbet_gorselleri/s_serisi_dunya_promiyeri.webp').convert('RGB').crop((600, 700, 1500, 1240))
 rgb = np.asarray(src)
 POLY = [(143, 290), (150, 255), (160, 226), (188, 200), (260, 176), (338, 155), (385, 118), (430, 86), (520, 69), (600, 72), (660, 82), (690, 98),
@@ -21,45 +22,49 @@ cut[:150] = m[:150]                                  # tavan: koyu kalabalığı
 cut = cv2.morphologyEx(cv2.morphologyEx(cut, cv2.MORPH_OPEN, k(5)), cv2.MORPH_CLOSE, k(9))
 n, lb, st, _ = cv2.connectedComponentsWithStats(cut); cut = np.where(lb == 1 + st[1:, 4].argmax(), 255, 0).astype(np.uint8)
 cut = cv2.GaussianBlur(cv2.erode(cut, k(3)), (0, 0), 1.1).astype(float) / 255
-y = np.asarray(src.convert('L')).astype(float) / 255
-y = np.clip(y, 0, 1) ** .72 * .98                    # koyu gövdenin hatları okunur
-car, al = np.zeros((H, W)), np.zeros((H, W))
-car[OY:OY + 480, OX:OX + 900] = y[:480, :900]; al[OY:OY + 480, OX:OX + 900] = cut[:480, :900]
+y = np.asarray(src.convert('L')).astype(np.float32) / 255
+# gövde: gürültüsü alınmış, parlak yerleri bastırılmış saten gri; üst kenarlarda yumuşak ışık
+d = cv2.bilateralFilter(y, 7, .09, 5)
+cam = Image.new('L', src.size, 0); dr = ImageDraw.Draw(cam)
+dr.polygon([(345, 153), (388, 120), (432, 92), (564, 98), (545, 180), (440, 168)], fill=255)      # ön cam
+dr.polygon([(556, 178), (570, 128), (608, 92), (670, 92), (706, 126), (640, 148)], fill=255)     # yan camlar
+cam = cv2.GaussianBlur(np.asarray(cam).astype(np.float32) / 255, (0, 0), 3)
+govde = .045 + .66 * (1 - np.exp(-1.25 * d ** 1.15))
+det = y - cv2.GaussianBlur(y, (0, 0), 3)
+govde = govde * (1 - cam) + (.03 + .24 * (1 - np.exp(-1.6 * d))) * cam + .55 * det
+ust = cv2.GaussianBlur(cut, (0, 0), 16); ust = np.clip((np.roll(ust, -14, 0) - np.roll(ust, 14, 0)) * 1.0, 0, 1)
+govde += .20 * ust * (1 - .6 * cam)
+yy, xx = np.mgrid[0:y.shape[0], 0:y.shape[1]].astype(np.float32)
+govde += .17 * np.exp(-((xx - 345 + (yy - 205) * .9) / 105) ** 2 - ((yy - 205) / 34) ** 2) * (1 - cam) + .06 * np.exp(-((xx - 620) / 110) ** 2 - ((yy - 215) / 60) ** 2)   # kaput ve kapı
+# zemin: fotoğrafın kendi sahnesi, koyu; kalabalık belirsiz
+zem = cv2.GaussianBlur(y, (0, 0), 1.2) * .28 + .012
+uzak = cv2.GaussianBlur(y, (0, 0), 9) * .34 + .015
+t = np.clip((yy - 190) / 50, 0, 1)
+zem = zem * t + uzak * (1 - t)
+L = (zem * (1 - cut) + govde * cut)[Y0:Y0 + H, X0:X0 + W]
 
 
-def cizgiler(fs, wd, blur, seed=1):
+def cizgiler(fs, blur):
     """Eğri demeti -> 0-1 parlaklık."""
-    im = Image.new('L', (W * S, H * S), 0); d = ImageDraw.Draw(im)
+    im = Image.new('L', (W * S, H * S), 0); dd = ImageDraw.Draw(im)
     for f, a, w in fs:
-        x = np.linspace(0, W, 260); p = [(q * S, f(q) * S) for q in x]
-        d.line(p, fill=int(255 * a), width=w, joint='curve')
+        q = np.linspace(0, W, 260)
+        dd.line([(v * S, f(v) * S) for v in q], fill=int(255 * a), width=w, joint='curve')
     im = im.filter(ImageFilter.GaussianBlur(blur)).resize((W, H), Image.LANCZOS)
     return np.asarray(im).astype(float) / 255
 
 
-xx, yy = np.meshgrid(np.arange(W), np.arange(H)); u = xx / W
-rng = np.random.default_rng(4)
-# hava akışı: kaputtan tavana, arkada dağılır
-roof = lambda x: 325 - 150 * np.exp(-((x - 610) / 235) ** 2)
-akis = [((lambda x, i=i: roof(x) - 6 - i * 3.2 - np.clip((x - 700) / 300, 0, 1) ** 1.5 * (i - 7) * 7 + 5 * np.sin(x / 60 + i * .35)), .8 - .03 * i, 2) for i in range(17)]
-ak = cizgiler(akis, 1, .8) + .5 * cizgiler(akis, 1, 7)
-nz = sum(cv2.resize(rng.random((3 * 2 ** o, 5 * 2 ** o)), (W, H), interpolation=cv2.INTER_CUBIC) / 2 ** o for o in range(6)) / 1.97
-duman = np.clip((nz - .47) * 4, 0, 1) * np.exp(-((yy - roof(xx) + 28) / 48) ** 2) * np.clip((u - .45) / .3, 0, 1)
-duman = cv2.GaussianBlur(duman, (0, 0), 3)
-zemin = .20 * np.exp(-((xx - 500) / 330) ** 2 - ((yy - 545) / 34) ** 2)      # aracın altında hafif ışık
-golge = np.exp(-((xx - 450) / 290) ** 2 - ((yy - 520) / 26) ** 2)
-arka = np.clip(.62 * ak * np.clip(u / .25, 0, 1) + .5 * duman + zemin, 0, 1)
-L = arka * (1 - al) + car * al
-kenar = lambda v, a, b: np.clip(np.minimum(v - 0, 1 - v) / a, 0, 1) ** b
-env = kenar(u, .16, 1.3) * kenar(yy / H, .13, 1.3)
-alfa = np.clip(np.maximum(al, np.maximum(arka * 1.35, .75 * golge) * env), 0, 1)
-out = np.dstack([np.clip(L / np.maximum(alfa, .02) if False else np.where(al > .5, L, np.clip(arka * 1.1 / np.maximum(alfa, .05), 0, 1)), 0, 1)] * 3 + [alfa])
-Image.fromarray((out * 255).astype(np.uint8), 'RGBA').save(f'{A}/assets/inovasyon/2026.png')
-# kırmızı şerit: önde alçak, kapının üstünden yükselir, arkada söner
-orta = lambda x: 432 + 42 * np.sin((x - 150) / 118) - 210 / (1 + np.exp(-(x - 640) / 62)) + 55 / (1 + np.exp(-(x - 850) / 30))
-ser = [((lambda x, i=i: orta(x) + (i - 6) * (1.2 + 5.5 * np.sin(x / 170 + .4) ** 2)), 1 if i in (5, 6, 7) else .65, 6 if i == 6 else 3) for i in range(13)]
-r = np.clip(cizgiler(ser, 2, .9) * 1.15, 0, 1); gl = cizgiler(ser, 2, 16)
-f = np.clip(np.minimum(u / .2, (1 - u) / .14), 0, 1) ** 1.2
-a = np.clip(r + 1.1 * gl, 0, 1) * f
-hot = np.clip(r - .72, 0, 1) * 1.6
-Image.fromarray((np.dstack([np.full((H, W), 1.), .07 + .55 * hot, .09 + .5 * hot, a]).clip(0, 1) * 255).astype(np.uint8), 'RGBA').save(f'{A}/assets/inovasyon/2026_serit.png')
+Y, X = np.mgrid[0:H, 0:W].astype(float); u, v = X / W, Y / H
+roof = lambda q: 207 - 150 * np.exp(-((q - 545) / 225) ** 2)
+akis = [((lambda q, i=i: roof(q) - 4 - i * 3.4 - np.clip((q - 630) / 220, 0, 1) ** 1.5 * (i - 4) * 7), .6 - .04 * i, 2) for i in range(9)]
+L = np.clip(L + .5 * cizgiler(akis, .9) * (1 - cut[Y0:Y0 + H, X0:X0 + W]), 0, 1)
+sm = lambda q: np.clip(q, 0, 1) ** 2 * (3 - 2 * np.clip(q, 0, 1))
+dis = np.sqrt(((X - W / 2) / (W * .5)) ** 2 + ((Y - H * .53) / (H * .5)) ** 2)
+alfa = sm((1.04 - dis) / .42) * sm(np.minimum(u, 1 - u) / .1) * sm(np.minimum(v, 1 - v) / .1)
+alfa = np.maximum(alfa, cut[Y0:Y0 + H, X0:X0 + W] * sm(np.minimum(u, 1 - u) / .06))
+Image.fromarray((np.dstack([L] * 3 + [alfa]).clip(0, 1) * 255).astype(np.uint8), 'RGBA').save(f'{A}/assets/inovasyon/2026.png')
+# ince gri ışık çizgisi: önde alçak, kapının üstünden yükselir, arkada söner
+orta = lambda q: 317 + 36 * np.sin((q - 85) / 118) - 195 / (1 + np.exp(-(q - 575) / 62)) + 45 / (1 + np.exp(-(q - 760) / 26))
+ser = [((lambda q, i=i: orta(q) + (i - 3) * (1.5 + 5 * np.sin((q + 65) / 170 + .4) ** 2)), 1 if i == 3 else .6, 5 if i == 3 else 3) for i in range(7)]
+a = np.clip(cizgiler(ser, .9) * .85 + .5 * cizgiler(ser, 12), 0, 1) * sm(np.minimum(u / .2, (1 - u) / .16))
+Image.fromarray((np.dstack([np.full((H, W), .86)] * 3 + [a]).clip(0, 1) * 255).astype(np.uint8), 'RGBA').save(f'{A}/assets/inovasyon/2026_serit.png')

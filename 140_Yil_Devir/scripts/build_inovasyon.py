@@ -1,6 +1,6 @@
 """2. slayttan sonra 'İnovasyon Yolculuğu' slaytını ekler. Kullanım: python build_inovasyon.py kaynak.pptx cikti.pptx
 Tek sayfa: ortada zaman çizgisi, yıllar sırayla üstüne ve altına yerleşir ve ekranda kalır. 1886 slaytla gelir, HER TIKLAMA bir yıl ekler.
-Son yıl 2026 (S-Serisi, kırmızı ışık şeridi). Eski '2026 / Şimdi sıra bizde' slaytı yok: 2026'dan sonraki tıklama 360° slaytını açar."""
+Son yıl 2026 (S-Serisi, gri ışık çizgisi). Eski '2026 / Şimdi sıra bizde' slaytı yok: 2026'dan sonraki tıklama 360° slaytını açar."""
 import sys, os
 from io import BytesIO
 import numpy as np
@@ -161,8 +161,8 @@ def main(src, dst):
     rect(s, 0, 0, SW, SH, RGBColor(0x0B, 0x0D, 0x10), alpha=KARARTMA, name='Karartma')
     imgs = []
     for i, (yr, box, _, head, _) in enumerate(SCENES):
-        if yr == '2026':                       # kendi görseli: araç + ayrı kırmızı ışık şeridi (gorsel_2026.py)
-            q = (cx[i] - .3, ROW[i % 2]['img'] - .16, 2.75, 2.75 * .626)
+        if yr == '2026':                       # kendi görseli: araç + ayrı gri ışık çizgisi (gorsel_2026.py)
+            q = (cx[i] - .06, ROW[i % 2]['img'], IW, IH)
             im = pic(s, f'{IMG}/2026.png', *q, name='2026 görsel')
             serit = pic(s, f'{IMG}/2026_serit.png', *q, name='2026 ışık şeridi')
         else:
@@ -193,9 +193,9 @@ def main(src, dst):
         tl.fx(im, o + 60, 650, fade=300, x=(lambda u: sg * .9 * (1 - out3(u))) if sg else None,
               w=(lambda u: 1.22 - .22 * out3(u)) if not sg else None)
         tl.scale(im, o + 710, 3600, 106, loop=True, autorev=True)      # yerine oturunca da canlı kalır
-        if yr == '2026':                       # ışık şeridi aracın üstünden akar, sonra hafifçe nefes alır
+        if yr == '2026':                       # ışık çizgisi aracın üstünden akar
             tl.wipe_in(serit.shape_id, 450, 900, 'left')
-            tl.scale(serit.shape_id, 1400, 2600, 109, loop=True, autorev=True)
+            tl.scale(serit.shape_id, o + 710, 3600, 106, loop=True, autorev=True)      # araçla birlikte
         tl.fade_in(dots[i].shape_id, o + 180, 200)
         for j, t in enumerate(texts[i]):
             tl.fx(t.shape_id, o + 100 + 90 * j, 450, text=True, fade=300, y=lambda u: .14 * (1 - out3(u)))
