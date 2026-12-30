@@ -1,10 +1,10 @@
-"""Son desteyi (kullanıcının kısa versiyonu) kurumsal fontlardan Garamond + Segoe UI'ye çevirir. Yalnız slayt XML'indeki yazılar ve tema fontu değişir;
-animasyon, görsel ve videolar aynen kalır. Dar satırlara, font bulunamazsa gelecek daha geniş bir yedek font (Times/Georgia) için pay bırakılır.
+"""Son desteyi (kullanıcının kısa versiyonu) kurumsal fontlardan Times New Roman + Arial'a çevirir (ikisi de Windows ve Mac'te standart). Yalnız slayt XML'indeki yazılar ve tema fontu değişir;
+animasyon, görsel ve videolar aynen kalır. Kurumsal başlık fontu daha dar olduğu için Times'ın harf aralığı puntoyla orantılı sıkılır.
 Kullanım: python font_degistir.py kaynak.pptx cikti.pptx"""
 import copy, re, sys, zipfile
 from lxml import etree
 A = '{http://schemas.openxmlformats.org/drawingml/2006/main}'; P = '{http://schemas.openxmlformats.org/presentationml/2006/main}'
-FONT = {'MB Corpo A Title Cond Office': 'Garamond', 'MB Corpo S Text Office': 'Segoe UI', 'MB Corpo S Text Office Light': 'Segoe UI'}
+FONT = {'MB Corpo A Title Cond Office': 'Times New Roman', 'MB Corpo S Text Office': 'Arial', 'MB Corpo S Text Office Light': 'Arial'}
 I = 914400
 
 
@@ -70,6 +70,11 @@ def duzenle(n, r):
             elif ad.startswith('KPI etiket 3'): punto(10); yaz(ext, off, y=6.58)
             elif ad.startswith('KPI etiket'): punto(12); yaz(ext, off, y=6.58)
 
+    for q in r.iter(A + 'rPr'):                      # başlık fontu: harf aralığı sıkı (büyük puntoda %3, küçükte %1,5)
+        l = q.find(A + 'latin')
+        if l is not None and l.get('typeface') == 'Times New Roman' and not q.get('spc'):
+            s = int(q.get('sz') or 1800); q.set('spc', str(-round(s * (.03 if s >= 2600 else .015))))
+
 
 def main(src, dst):
     zi = zipfile.ZipFile(src)
@@ -81,7 +86,7 @@ def main(src, dst):
                 d = etree.tostring(r, xml_declaration=True, encoding='UTF-8', standalone=True)
             elif n.filename == 'ppt/theme/theme1.xml':
                 r = etree.fromstring(d)
-                for k, f in (('majorFont', 'Garamond'), ('minorFont', 'Segoe UI')):
+                for k, f in (('majorFont', 'Times New Roman'), ('minorFont', 'Arial')):
                     r.find(f'.//{A}{k}/{A}latin').set('typeface', f)
                 d = etree.tostring(r, xml_declaration=True, encoding='UTF-8', standalone=True)
             zo.writestr(copy.copy(n), d, compress_type=n.compress_type)
